@@ -1,0 +1,15 @@
+package pl.signalbus.model;
+
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import tool.Note;
+
+class VariableIntegrationTest implements Note {
+
+    @Tag("integration")
+    @Test
+    void todo() {
+        todo("Variable — testy integracyjne",
+                "Zapisać zmienną i odczytać ją przez repozytorium, porównując wszystkie pola rekordu z danymi zapisu.");
+    }
+}

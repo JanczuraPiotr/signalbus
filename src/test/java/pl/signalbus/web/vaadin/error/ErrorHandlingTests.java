@@ -10,12 +10,14 @@ import org.mockito.Mockito;
 import org.springframework.boot.test.context.SpringBootTest;
 import pl.signalbus.SignalbusApplication;
 
+import tool.Note;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @Tag("integration")
 @Tag("vaadin")
 @SpringBootTest(classes = SignalbusApplication.class)
-public class ErrorHandlingTests {
+public class ErrorHandlingTests implements Note {
 
     @Test
     void vaadinNotFoundViewReturns404StatusCode() {
@@ -43,5 +45,12 @@ public class ErrorHandlingTests {
 
         int statusCode = view.setErrorParameter(event, parameter);
         assertEquals(HttpServletResponse.SC_INTERNAL_SERVER_ERROR, statusCode);
+    }
+
+    @Test
+    void todo() {
+        todo("CustomInternalServerErrorView i CustomNotFoundView — testy integracyjne",
+                "Wywołać kontrolowany wyjątek przy nawigacji Vaadin i sprawdzić wybór widoku błędu oraz status 500.",
+                "Otworzyć nieistniejącą trasę Vaadin i sprawdzić status 404 oraz wyrenderowanie odnośnika powrotnego.");
     }
 }

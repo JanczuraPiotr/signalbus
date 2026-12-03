@@ -4,10 +4,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
+import tool.Note;
+
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-class StartupConfigLoggerTest {
+class StartupConfigLoggerTest implements Note {
 
     @Autowired
     private StartupConfigLogger startupConfigLogger;
@@ -15,5 +17,12 @@ class StartupConfigLoggerTest {
     @Test
     void shouldInitializeWithoutErrors() {
         assertDoesNotThrow(() -> startupConfigLogger.init());
+        todo("Wygenerowany");
+    }
+
+    @Test
+    void todo() {
+        todo("StartupConfigLogger — testy integracyjne",
+                "Sprawdzić treść logów startowych dla różnych profili i portu przydzielonego przez serwer.");
     }
 }

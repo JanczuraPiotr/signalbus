@@ -1,0 +1,68 @@
+package pl.signalbus.web.vaadin.console;
+
+import com.vaadin.flow.component.combobox.ComboBox;
+import com.vaadin.flow.component.formlayout.FormLayout;
+import com.vaadin.flow.component.textfield.TextArea;
+import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.data.binder.Binder;
+import pl.signalbus.config.Msg;
+import pl.signalbus.config.SignalbusProperties;
+import pl.signalbus.model.Variable;
+import pl.signalbus.model.VariableType;
+import pl.signalbus.service.request.VariableRequest;
+
+import java.util.Optional;
+
+final class VariableForm extends FormLayout {
+
+  private final TextField name = new TextField(Msg.get("console.variable.name"));
+  private final ComboBox<VariableType> type = new ComboBox<>(Msg.get("console.variable.type"));
+  private final TextArea description = new TextArea(Msg.get("console.variable.description"));
+  private final Binder<Fields> binder = new Binder<>();
+  private final SignalbusProperties.Variable properties;
+
+  VariableForm(Variable variable, SignalbusProperties.Variable properties) {
+    this.properties = properties;
+    setResponsiveSteps(new ResponsiveStep("0", 1));
+    type.setItems(VariableType.values());
+    name.setMaxLength(this.properties.maxNameLength());
+    description.setMaxLength(this.properties.maxDescriptionLength());
+
+    binder.forField(name)
+        .asRequired(Msg.get("console.variable.name.required"))
+        .withValidator(value -> !value.isBlank(), Msg.get("console.variable.name.required"))
+        .withValidator(value -> value.strip().length() <= this.properties.maxNameLength(),
+            Msg.get("e.i.variable.name.length", 1, this.properties.maxNameLength()))
+        .bind(fields -> fields.name, (fields, value) -> fields.name = value);
+    binder.forField(type)
+        .asRequired(Msg.get("console.variable.type.required"))
+        .bind(fields -> fields.type, (fields, value) -> fields.type = value);
+    binder.forField(description)
+        .withValidator(value -> value.length() <= this.properties.maxDescriptionLength(),
+            Msg.get("e.i.variable.description.length", this.properties.maxDescriptionLength()))
+        .bind(fields -> fields.description, (fields, value) -> fields.description = value);
+
+    if (variable == null) {
+      type.setValue(VariableType.DEFAULT);
+    } else {
+      name.setValue(variable.name());
+      type.setValue(variable.type());
+      description.setValue(variable.description() == null ? "" : variable.description());
+    }
+    add(name, type, description);
+  }
+
+  Optional<VariableRequest> validate() {
+    Fields fields = new Fields();
+    if (!binder.writeBeanIfValid(fields)) {
+      return Optional.empty();
+    }
+    return Optional.of(VariableRequest.create(fields.type, fields.name, fields.description, properties));
+  }
+
+  private static final class Fields {
+    private String name;
+    private VariableType type;
+    private String description;
+  }
+}

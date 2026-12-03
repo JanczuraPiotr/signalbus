@@ -1,41 +1,12 @@
 package pl.signalbus;
 
-import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.ansi.AnsiColor;
-import org.springframework.boot.ansi.AnsiOutput;
 import pl.signalbus.config.Msg;
+import tool.Note;
 
-import java.util.ArrayList;
-import java.util.List;
-
-public class TodoTest {
-
-    protected void todo(String message) {
-        AnsiOutput.setEnabled(AnsiOutput.Enabled.ALWAYS);
-        System.err.println(AnsiOutput.toString(AnsiColor.BRIGHT_YELLOW, message));
-
-        Assumptions.abort();
-    }
-
-    protected void todo(String message, String... reasons) {
-        AnsiOutput.setEnabled(AnsiOutput.Enabled.ALWAYS);
-
-        if (reasons != null && reasons.length > 0) {
-            List<Object> elements = new ArrayList<>();
-            elements.add(AnsiColor.BRIGHT_YELLOW);
-            elements.add(message);
-            for (String reason : reasons) {
-                elements.add(AnsiColor.GREEN);
-                elements.add("\n\t" + reason);
-            }
-            System.err.println(AnsiOutput.toString(elements.toArray()));
-        } else {
-            System.err.println(AnsiOutput.toString(AnsiColor.BRIGHT_YELLOW, message));
-        }
-
-        Assumptions.abort();
-    }
+@Order(Integer.MAX_VALUE)
+public class TodoTest implements Note {
 
     @Test
     public void generowanieKonsoli() {
@@ -86,7 +57,7 @@ public class TodoTest {
 
     @Test
     public void rules_basic_000() {
-        todo("rules.basic.000", Msg.get("rules.basic.000"));
+        todo("rule basic.000", Msg.get("rules.basic.000"));
     }
 
     @Test
@@ -208,5 +179,68 @@ public class TodoTest {
         );
     }
 
+    @Test
+    public void oddzielenieDanychKonsol() {
+        todo("Przypisanie urządzeń i magistral do właściciela",
+             "Powiązać urządzenia i magistrale z konsolą oraz ustalić migrację istniejących urządzeń",
+             "Ograniczyć listy, odczyty i zmiany do danych zalogowanej konsoli, także przy bezpośrednim odwołaniu po identyfikatorze"
+        );
+    }
+
+    @Test
+    public void zarzadzanieDostepemUrzadzen() {
+        todo("Osobne poświadczenia dla każdego urządzenia",
+             "Umożliwić wydanie, wymianę i unieważnienie poświadczenia z poziomu konsoli",
+             "Ograniczyć uprawnienia urządzenia do przypisanych mu zmiennych i dozwolonych operacji"
+        );
+    }
+
+    @Test
+    public void kontraktPublikowaniaPomiarow() {
+        todo("Udokumentowane API publikowania wartości zmiennych",
+             "Opisać format żądania, zakresy typów, jednostki i odpowiedzi na błędy walidacji",
+             "Obsłużyć ponowienie po przerwanym połączeniu bez zapisywania tego samego pomiaru dwukrotnie"
+        );
+    }
+
+    @Test
+    public void historiaPomiarow() {
+        todo("Historia wartości zmiennych",
+             "Zapisywać czas pomiaru i czas przyjęcia danych oraz ustalić obsługę pomiarów odebranych z opóźnieniem",
+             "Udostępnić wykres dla wybranego przedziału i ustalić okres przechowywania danych"
+        );
+    }
+
+    @Test
+    public void alarmyDlaPomiarow() {
+        todo("Alarmy po przekroczeniu progu lub utracie aktualności pomiarów",
+             "Umożliwić ustawienie progów i dopuszczalnego czasu od ostatniego pomiaru dla zmiennej",
+             "Rejestrować początek i koniec alarmu oraz ograniczyć wielokrotne powiadomienia o tym samym zdarzeniu"
+        );
+    }
+
+    @Test
+    public void historiaZmianKonfiguracji() {
+        todo("Historia zmian konfiguracji konsoli",
+             "Zapisywać kto, kiedy i które pola zmienił w urządzeniu, magistrali lub definicji zmiennej",
+             "Udostępnić filtrowanie historii w obrębie konsoli i ustalić okres przechowywania wpisów"
+        );
+    }
+
+    @Test
+    public void importKonfiguracjiKonsoli() {
+        todo("Import wersjonowanej konfiguracji konsoli",
+             "Pokazać podgląd zmian i konflikty nazw lub powiązań przed zatwierdzeniem",
+             "Zastosować import atomowo i wyłączyć poświadczenia z formatu importu oraz eksportu"
+        );
+    }
+
+    @Test
+    public void diagnostykaPolaczeniaUrzadzenia() {
+        todo("Diagnostyka komunikacji urządzenia w panelu konsoli",
+             "Pokazać czas ostatniego kontaktu i ostatniego zaakceptowanego pomiaru",
+             "Pokazać przyczynę odrzucenia ostatniego pomiaru oraz wskazać pole wymagające poprawy"
+        );
+    }
 
 }

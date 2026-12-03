@@ -11,6 +11,8 @@ import pl.signalbus.config.SecurityConfig;
 
 import java.util.UUID;
 
+import tool.Note;
+
 import static org.jooq.impl.DSL.name;
 import static org.jooq.impl.DSL.table;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -20,7 +22,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 
-class LoginTests {
+class LoginTests implements Note {
 
     @Test
     void directLoginRedirectsToAdminPanel() throws Exception {
@@ -94,5 +96,11 @@ class LoginTests {
                         new TestingAuthenticationToken("admin", null, UserRole.ROLE_ADMIN));
 
         verifyNoInteractions(database);
+    }
+
+    @Test
+    void todo() {
+        todo("SecurityConfig — testy jednostkowe",
+                "Sprawdzić obsługę zapisanej trasy konsoli oraz przekierowanie po logowaniu bez zapisanej trasy.");
     }
 }

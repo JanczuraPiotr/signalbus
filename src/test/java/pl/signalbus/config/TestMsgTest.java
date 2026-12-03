@@ -4,14 +4,17 @@ import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 import org.springframework.context.support.ResourceBundleMessageSource;
 
+import tool.Note;
+
 import static org.junit.jupiter.api.Assertions.*;
 
-class TestMsgTest {
+class TestMsgTest implements Note {
 
     @Test
     void shouldUseTestMessagesWithoutSpringContext() {
         assertEquals("console-readme", Msg.get("console.readme"));
         assertEquals("console-readme", Msg.get("console.readme", "argument"));
+        todo("Wygenerowany");
     }
 
     @Test
@@ -29,6 +32,7 @@ class TestMsgTest {
                 assertEquals("_-f-none {0}", Msg.get("_.f.none"));
             }
         }
+        todo("Wygenerowany");
     }
 
     private AnnotationConfigApplicationContext contextFor(String profile) {
@@ -43,5 +47,11 @@ class TestMsgTest {
         context.register(Msg.class, TestMsg.class);
         context.refresh();
         return context;
+    }
+
+    @Test
+    void todo() {
+        todo("TestMsg — testy jednostkowe",
+                "Sprawdzić zachowanie przy brakującym kluczu i formatowanie komunikatu z argumentami bez kontekstu Springa.");
     }
 }

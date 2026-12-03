@@ -1,8 +1,8 @@
 package pl.signalbus.web.vaadin.console;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
@@ -12,9 +12,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import pl.signalbus.config.Msg;
+import tool.Note;
 
 @Tag("console-view")
-public class SettingsViewTest {
+public class SettingsViewTest implements Note {
 
     private SettingsView settingsView;
 
@@ -35,16 +36,21 @@ public class SettingsViewTest {
 
         var children = settingsView.getChildren().toList();
         assertEquals(2, children.size());
-        assertTrue(children.get(0) instanceof H1, "Widok powinien zawierać nagłówek H1");
+        assertInstanceOf(H1.class, children.get(0), "Widok powinien zawierać nagłówek H1");
         assertEquals(Msg.get("console.settings.title"), ((H1) children.get(0)).getText());
-        assertTrue(children.get(1) instanceof FormLayout, "Pod nagłówkiem powinien znajdować się formularz");
+        assertInstanceOf(FormLayout.class, children.get(1), "Pod nagłówkiem powinien znajdować się formularz");
 
         var formChildren = children.get(1).getChildren().toList();
         assertEquals(2, formChildren.size());
-        assertTrue(formChildren.get(0) instanceof Button);
+        assertInstanceOf(Button.class, formChildren.get(0));
         assertEquals(Msg.get("action.console.settings.save"), ((Button) formChildren.get(0)).getText());
-        assertTrue(formChildren.get(1) instanceof Button);
+        assertInstanceOf(Button.class, formChildren.get(1));
         assertEquals(Msg.get("action.console.settings.cancel"), ((Button) formChildren.get(1)).getText());
     }
 
+    @Test
+    void todo() {
+        todo("SettingsView — testy jednostkowe",
+                "Sprawdzić tytuł i pozycje menu ustawień przekazywane do kontenera.");
+    }
 }

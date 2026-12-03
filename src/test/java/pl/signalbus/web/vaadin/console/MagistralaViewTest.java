@@ -10,11 +10,12 @@ import pl.signalbus.config.Msg;
 
 import java.util.Optional;
 
+import tool.Note;
+
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
 
 @Tag("console-view")
-class MagistralaViewTest {
+class MagistralaViewTest implements Note {
 
     private MagistralaView magistralaView;
 
@@ -45,4 +46,9 @@ class MagistralaViewTest {
         assertEquals(1, magistralaView.getChildren().toList().size());
     }
 
+    @Test
+    void todo() {
+        todo("MagistralaView — testy jednostkowe",
+                "Sprawdzić tytuł i wpisy menu udostępniane układowi konsoli.");
+    }
 }

@@ -11,12 +11,14 @@ import pl.signalbus.config.Msg;
 
 import java.util.Optional;
 
+import tool.Note;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @Tag("console-view")
-public class MonitoringViewTest {
+public class MonitoringViewTest implements Note {
 
     private MonitoringView monitoringView;
 
@@ -51,5 +53,11 @@ public class MonitoringViewTest {
 
         assertEquals(1, monitoringView.getChildren().toList().size());
 
+    }
+
+    @Test
+    void todo() {
+        todo("MonitoringView — testy jednostkowe",
+                "Sprawdzić tytuł oraz etykiety i kolejność pozycji menu monitoringu.");
     }
 }

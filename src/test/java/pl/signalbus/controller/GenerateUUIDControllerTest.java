@@ -6,11 +6,13 @@ import pl.signalbus.service.ConsoleUUIDServiceImpl;
 
 import java.util.UUID;
 
+import tool.Note;
+
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-class GenerateUUIDControllerTest {
+class GenerateUUIDControllerTest implements Note {
 
     @Test
     void shouldGenerateUUID() {
@@ -21,6 +23,7 @@ class GenerateUUIDControllerTest {
 
         assertNotNull(result);
         assertDoesNotThrow(() -> UUID.fromString(result));
+        todo("Wygenerowany");
     }
 
     @Test
@@ -29,5 +32,12 @@ class GenerateUUIDControllerTest {
         GenerateUUIDController controller = new GenerateUUIDController(mockService);
 
         assertEquals("test-uuid-value", controller.generateUUID());
+        todo("Wygenerowany");
+    }
+
+    @Test
+    void todo() {
+        todo("GenerateUUIDController — testy jednostkowe",
+                "Sprawdzić przekazanie wyniku usługi bez modyfikacji i jednokrotne wywołanie usługi na żądanie.");
     }
 }

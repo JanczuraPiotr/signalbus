@@ -14,6 +14,8 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
+import tool.Note;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -21,7 +23,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 @Tag("console-view")
-public class ConsoleContainerViewTest {
+public class ConsoleContainerViewTest implements Note {
 
     private AuthenticationContext authenticationContext;
 
@@ -77,4 +79,9 @@ public class ConsoleContainerViewTest {
         assertEquals(4, consoleContainerView.getChildren().toList().size());
     }
 
+    @Test
+    void todo() {
+        todo("ConsoleContainerView — testy jednostkowe",
+                "Sprawdzić podmianę menu po zmianie widoku oraz usunięcie poprzedniego menu.");
+    }
 }

@@ -59,6 +59,10 @@ public class Msg {
         return instance.resolveMessage(key, args);
     }
 
+    public static String concat(String... messages) {
+        return String.join(" | ", messages);
+    }
+
     protected String resolveMessage(String key, Object[] args) {
         try {
             String value = messageSource.getMessage(key, args, LocaleContextHolder.getLocale());

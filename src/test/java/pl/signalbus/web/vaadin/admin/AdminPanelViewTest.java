@@ -11,10 +11,12 @@ import pl.signalbus.config.Msg;
 
 import java.util.Optional;
 
+import tool.Note;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-class AdminPanelViewTest {
+class AdminPanelViewTest implements Note {
 
     private AuthenticationContext authenticationContext;
     private AdminPanelView adminPanelView;
@@ -77,5 +79,11 @@ class AdminPanelViewTest {
                              .filter(b -> text.equals(b.getText()))
                              .findFirst()
                              .orElse(null);
+    }
+
+    @Test
+    void todo() {
+        todo("AdminPanelView — testy jednostkowe",
+                "Sprawdzić tytuł strony i cel nawigacji przycisku powrotu.");
     }
 }

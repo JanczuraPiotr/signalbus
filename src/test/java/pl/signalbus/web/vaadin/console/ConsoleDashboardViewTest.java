@@ -12,10 +12,12 @@ import pl.signalbus.config.Msg;
 
 import java.util.Optional;
 
+import tool.Note;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 @Tag("console-view")
-class ConsoleDashboardViewTest {
+class ConsoleDashboardViewTest implements Note {
 
     private ConsoleDashboardView consoleDashboardView;
 
@@ -56,4 +58,9 @@ class ConsoleDashboardViewTest {
         assertEquals(2, consoleDashboardView.getChildren().toList().size());
     }
 
+    @Test
+    void todo() {
+        todo("ConsoleDashboardView — testy jednostkowe",
+                "Sprawdzić tytuł strony i zawartość menu pulpitu.");
+    }
 }

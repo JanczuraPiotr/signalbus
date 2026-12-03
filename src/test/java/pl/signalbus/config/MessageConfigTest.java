@@ -6,9 +6,11 @@ import org.springframework.context.annotation.AnnotationConfigApplicationContext
 
 import java.util.Locale;
 
+import tool.Note;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-class MessageConfigTest {
+class MessageConfigTest implements Note {
     @Test
     void shouldResolveReferencesToOtherMessages() {
         try (var context = new AnnotationConfigApplicationContext(MessageConfig.class)) {
@@ -18,5 +20,12 @@ class MessageConfigTest {
             assertEquals("Zapisz", messages.getMessage("action.console.settings.save", new Object[]{"unused"}, Locale.ROOT));
             assertEquals("Brak pliku test.txt", messages.getMessage("_.f.none", new Object[]{"test.txt"}, Locale.ROOT));
         }
+        todo("Wygenerowany");
+    }
+
+    @Test
+    void todo() {
+        todo("MessageConfig — testy jednostkowe",
+                "Sprawdzić rozwijanie kilku poziomów odwołań między komunikatami i formatowanie parametrów.");
     }
 }

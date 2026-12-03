@@ -9,10 +9,12 @@ import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.support.AnnotationConfigWebApplicationContext;
 
+import tool.Note;
+
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-class HomeControllerTest {
+class HomeControllerTest implements Note {
 
     @Test
     void identifiesAdminLoginFromSavedRequest() throws Exception {
@@ -56,5 +58,11 @@ class HomeControllerTest {
         } finally {
             context.close();
         }
+    }
+
+    @Test
+    void todo() {
+        todo("HomeController — testy jednostkowe",
+                "Sprawdzić model logowania bez zapisanej trasy i dla zapisanej trasy konsoli.");
     }
 }

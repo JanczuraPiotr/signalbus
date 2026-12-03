@@ -49,7 +49,7 @@ dependencies {
     testImplementation 'org.springframework.boot:spring-boot-starter-security-test'
     testImplementation 'org.springframework.boot:spring-boot-starter-webservices-test'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation 'org.junit.platform:junit-platform-launcher'
     testRuntimeOnly 'org.testcontainers:testcontainers-jdbc'
     testRuntimeOnly 'org.testcontainers:testcontainers-postgresql'
     implementation 'nz.net.ultraq.thymeleaf:thymeleaf-layout-dialect'
