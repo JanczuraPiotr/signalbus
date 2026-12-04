@@ -3,12 +3,14 @@ package pl.signalbus.web.vaadin.console;
 import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
 import com.vaadin.flow.component.notification.Notification;
 import pl.signalbus.config.Msg;
+import pl.signalbus.model.Device;
 import pl.signalbus.repository.DeviceRepository;
-import pl.signalbus.repository.DeviceRepository.Device;
+
+import java.util.UUID;
 
 final class DeviceDeletionDialog extends ConfirmDialog {
 
-  DeviceDeletionDialog(Device device, DeviceRepository devices, Runnable onDeleted) {
+  DeviceDeletionDialog(UUID consoleId, Device device, DeviceRepository devices, Runnable onDeleted) {
     setHeader(Msg.get("action.console.device.delete"));
     setText(Msg.get("console.device.delete.confirm", device.name()));
     setCancelable(true);
@@ -16,7 +18,7 @@ final class DeviceDeletionDialog extends ConfirmDialog {
     setConfirmText(Msg.get("action.console.device.delete"));
     setConfirmButtonTheme("error primary");
     addConfirmListener(event -> {
-      if (!devices.delete(device.id())) {
+      if (!devices.delete(consoleId, device.id())) {
         Notification.show(Msg.get("console.device.missing"));
       }
       onDeleted.run();

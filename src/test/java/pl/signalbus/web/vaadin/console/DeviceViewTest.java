@@ -18,10 +18,12 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 import pl.signalbus.config.Msg;
 import pl.signalbus.config.SignalbusProperties;
 import pl.signalbus.repository.DeviceRepository;
-import pl.signalbus.repository.DeviceRepository.Device;
+import pl.signalbus.model.Device;
 import pl.signalbus.model.VariableType;
 import pl.signalbus.model.Variable;
 import pl.signalbus.service.VariableService;
@@ -49,11 +51,14 @@ public class DeviceViewTest implements Note {
     private DeviceView deviceView;
     private VariableService variables;
     private DeviceRepository devices;
+    private final UUID consoleId = UUID.randomUUID();
     private final SignalbusProperties properites = new SignalbusProperties(new SignalbusProperties.Variable(1, 10, 11));
 
     @BeforeEach
     void setUp() {
         MockVaadin.setup(new Routes().autoDiscoverViews("pl.signalbus"));
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(consoleId.toString(), "password"));
 
         variables = mock(VariableService.class);
         when(variables.limits()).thenReturn(properites.variable());
@@ -64,6 +69,7 @@ public class DeviceViewTest implements Note {
 
     @AfterEach
     void tearDown() {
+        SecurityContextHolder.clearContext();
         MockVaadin.tearDown();
     }
 
@@ -82,14 +88,15 @@ public class DeviceViewTest implements Note {
         assertEquals(Msg.get("console.device.title"), title.get().getText());
 
         assertTrue(deviceView.getChildren().anyMatch(Grid.class::isInstance));
+        todo("AI");
     }
 
     @Test
     void variableDetailsAndEditor() throws Exception {
-        Device device = new Device(UUID.randomUUID(), "Urządzenie", null);
+        Device device = new Device(UUID.randomUUID(), "Urządzenie", null, consoleId);
         Variable variable = new Variable(1, VariableType._int16_, "temperatura", null, device.id());
         Variable existing = new Variable(2, VariableType._int16_, "ciśnienie", null, device.id());
-        when(devices.findAll()).thenReturn(List.of(device));
+        when(devices.findAll(consoleId)).thenReturn(List.of(device));
         when(variables.findByDeviceId(device.id())).thenReturn(List.of(existing), List.of(existing, variable));
         deviceView = new DeviceView(devices, variables);
         UI.getCurrent().add(deviceView);
@@ -139,15 +146,15 @@ public class DeviceViewTest implements Note {
         assertEquals(List.of(existing, variable), ((TreeGrid<Object>) grid).getTreeData().getChildren(device));
         assertTrue(((TreeGrid<Object>) grid).isExpanded(device));
 
-        todo("Wygenerowany");
+        todo("AI");
     }
 
     @Test
     void editVariableAndRefreshBranch() throws Exception {
-        Device device = new Device(UUID.randomUUID(), "Urządzenie", null);
+        Device device = new Device(UUID.randomUUID(), "Urządzenie", null, consoleId);
         Variable variable = new Variable(1, VariableType._int16_, "temperatura", "opis", device.id());
         Variable updated = new Variable(1, VariableType._int16_, "nowa", "opis", device.id());
-        when(devices.findAll()).thenReturn(List.of(device));
+        when(devices.findAll(consoleId)).thenReturn(List.of(device));
         when(variables.findByDeviceId(device.id())).thenReturn(List.of(variable), List.of(updated));
         when(variables.update(1, VariableType._int16_, "nowa", "opis")).thenReturn(true);
         deviceView = new DeviceView(devices, variables);
@@ -173,14 +180,14 @@ public class DeviceViewTest implements Note {
         verify(variables).update(1, VariableType._int16_, "nowa", "opis");
         assertEquals(List.of(updated), grid.getTreeData().getChildren(device));
         assertTrue(grid.isExpanded(device));
-        todo("Wygenerowany");
+        todo("AI");
     }
 
     @Test
     void deleteVariableAfterConfirmation() throws Exception {
-        Device device = new Device(UUID.randomUUID(), "Urządzenie", null);
+        Device device = new Device(UUID.randomUUID(), "Urządzenie", null, consoleId);
         Variable variable = new Variable(1, VariableType._int16_, "temperatura", null, device.id());
-        when(devices.findAll()).thenReturn(List.of(device));
+        when(devices.findAll(consoleId)).thenReturn(List.of(device));
         when(variables.findByDeviceId(device.id())).thenReturn(List.of(variable), List.of());
         when(variables.delete(1)).thenReturn(true);
         deviceView = new DeviceView(devices, variables);
@@ -195,7 +202,7 @@ public class DeviceViewTest implements Note {
         verify(variables).delete(1);
         assertTrue(grid.getTreeData().getChildren(device).isEmpty());
         assertEquals(List.of(device), grid.getTreeData().getRootItems());
-        todo("Wygenerowany");
+        todo("AI");
     }
 
     @Test

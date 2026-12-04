@@ -4,8 +4,8 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.notification.Notification;
 import pl.signalbus.config.Msg;
+import pl.signalbus.model.Device;
 import pl.signalbus.model.Variable;
-import pl.signalbus.repository.DeviceRepository.Device;
 import pl.signalbus.service.VariableService;
 
 final class VariableEditorDialog extends Dialog {

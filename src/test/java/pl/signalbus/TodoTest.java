@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import pl.signalbus.config.Msg;
 import tool.Note;
 
-@Order(Integer.MAX_VALUE)
+@Order(0)
 public class TodoTest implements Note {
 
     @Test
@@ -240,6 +240,33 @@ public class TodoTest implements Note {
         todo("Diagnostyka komunikacji urządzenia w panelu konsoli",
              "Pokazać czas ostatniego kontaktu i ostatniego zaakceptowanego pomiaru",
              "Pokazać przyczynę odrzucenia ostatniego pomiaru oraz wskazać pole wymagające poprawy"
+        );
+    }
+
+    @Test
+    public void spojnosciPrzypisaniaZmiennej() {
+        todo("Spójność przypisania zmiennej do magistrali",
+             "Uzgodnić ograniczenie unikalności variable_id w bazie z ON CONFLICT (variable_id) w repozytorium i zabezpieczyć równoczesne przypisania.",
+             "Uzgodnić aktualny schemat z testem MagistralaSchemaIntegrationTest, który zakłada pole device.magistrala_id i dodatkowe ograniczenia.",
+             "Ustalić reguły przynależności urządzenia i zmiennej do magistrali oraz zapewnić izolację konsol także przy bezpośrednim zapisie do bazy."
+        );
+    }
+
+    @Test
+    public void pokrycieRepozytoriow() {
+        todo("Uzupełnić rzeczywiste testy repozytoriów",
+             "Przetestować dodatnie operacje CRUD, sortowanie, puste wyniki, izolację konsol i usuwanie kaskadowe urządzeń oraz zmiennych.",
+             "Zastąpić nieaktywne scenariusze VariableRepositoryTest i placeholdery integracyjne wykonywalnymi testami.",
+             "Nie wywoływać Note.todo() po asercjach w działających testach: powoduje oznaczenie testu jako przerwanego."
+        );
+    }
+
+    @Test
+    public void pokrycieWidokowIKonfiguracjaMigracji() {
+        todo("Dokończyć weryfikację widoków i migracji",
+             "Dodać testy anulowania i nieudanych operacji dialogów urządzeń, zmiennych i magistral oraz integracyjne testy tras, autoryzacji i trwałości danych.",
+             "Przeanalizować liczbę zapytań do bazy przy wyświetlaniu zmiennych dla wielu magistral.",
+             "Zaplanować nowe migracje zamiast zmiany migracji już zastosowanych w istniejących bazach i sprawdzić aktualizację danych."
         );
     }
 

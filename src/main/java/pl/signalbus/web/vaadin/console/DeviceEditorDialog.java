@@ -7,12 +7,14 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import pl.signalbus.config.Msg;
+import pl.signalbus.model.Device;
 import pl.signalbus.repository.DeviceRepository;
-import pl.signalbus.repository.DeviceRepository.Device;
+
+import java.util.UUID;
 
 final class DeviceEditorDialog extends Dialog {
 
-  DeviceEditorDialog(Device device, DeviceRepository devices, Runnable onSaved) {
+  DeviceEditorDialog(UUID consoleId, Device device, DeviceRepository devices, Runnable onSaved) {
     setHeaderTitle(Msg.get(device == null ? "action.console.device.add" : "action.console.device.edit"));
 
     TextField name = new TextField(Msg.get("console.device.name"));
@@ -44,8 +46,8 @@ final class DeviceEditorDialog extends Dialog {
 
               String deviceDescription = description.isEmpty() ? null : description.getValue();
               if (device == null) {
-                devices.insert(deviceName, deviceDescription);
-              } else if (!devices.update(device.id(), deviceName, deviceDescription)) {
+                devices.insert(consoleId, deviceName, deviceDescription);
+              } else if (!devices.update(consoleId, device.id(), deviceName, deviceDescription)) {
                 Notification.show(Msg.get("console.device.missing"));
               }
 
