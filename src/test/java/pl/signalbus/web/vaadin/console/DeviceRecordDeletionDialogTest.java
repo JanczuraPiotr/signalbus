@@ -3,7 +3,7 @@ package pl.signalbus.web.vaadin.console;
 import org.junit.jupiter.api.Test;
 import tool.Note;
 
-class DeviceDeletionDialogTest implements Note {
+class DeviceRecordDeletionDialogTest implements Note {
 
     @Test
     void todo() {

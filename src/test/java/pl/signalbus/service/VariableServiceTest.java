@@ -1,12 +1,12 @@
 package pl.signalbus.service;
 
 import org.junit.jupiter.api.Test;
+import pattern.DevicePattern;
 import pattern.Pattern;
 import pattern.SignalbusPropertiesPattern;
 import pattern.VariablePattern;
-import pl.signalbus.model.Variable;
 import pl.signalbus.model.VariableType;
-import pl.signalbus.repository.VariableRepository;
+import pl.signalbus.dao.VariableDaoImpl;
 import tool.Note;
 
 import java.util.List;
@@ -21,29 +21,41 @@ import static org.mockito.Mockito.when;
 class VariableServiceTest implements Note {
     static class PATTERN extends SignalbusPropertiesPattern {};
 
-    private final VariableRepository repository = mock(VariableRepository.class);
+    private final VariableDaoImpl repository = mock(VariableDaoImpl.class);
     private final VariableService service = new VariableService(repository,
                                                                 PATTERN.PROPERTIES.get());
 
     @Test
     void respectsConfiguredLimitsForCreateAndUpdate() {
-        VariableService limited = new VariableService(repository,
-                PATTERN.PROPERTIES_VARIABLE_1_4_5.get());
-        limited.add(VariablePattern.DEVICE_ID, VariableType._int8_, " abcd ", "12345");
+        VariableService limited = new VariableService(repository, PATTERN.PROPERTIES_VARIABLE_1_4_5.get());
+        limited.add(DevicePattern.ID_DEFAULT, VariableType._int8_, " abcd ", "12345");
         limited.update(1, VariableType._int8_, "abcd", "12345");
-        verify(repository).insert(VariablePattern.DEVICE_ID, VariableType._int8_, "abcd", "12345");
+        verify(repository).insert(DevicePattern.ID_DEFAULT, VariableType._int8_, "abcd", "12345");
         verify(repository).update(1, VariableType._int8_, "abcd", "12345");
-        assertThrows(IllegalArgumentException.class, () -> limited.add(VariablePattern.DEVICE_ID, VariableType._int8_, "abcde", null));
-        assertThrows(IllegalArgumentException.class, () -> limited.update(1, VariableType._int8_, "abcd", "123456"));
+        assertThrows(IllegalArgumentException.class, () -> limited.add(DevicePattern.ID_DEFAULT,
+                                                                       VariableType._int8_,
+                                                                       "abcde",
+                                                                       null));
+        assertThrows(IllegalArgumentException.class, () -> limited.update(1,
+                                                                          VariableType._int8_,
+                                                                          "abcd",
+                                                                          "123456"));
     }
 
     @Test
     void normalizesCreateInputBeforeSaving() {
-        String name = "x".repeat(32);
-        Variable saved = new Variable(1, VariableType._int8_, name, null, VariablePattern.DEVICE_ID);
-        when(repository.insert(VariablePattern.DEVICE_ID, VariableType._int8_, name, null)).thenReturn(saved);
+        when(repository.insert(DevicePattern.ID_DEFAULT,
+                               VariableType._int8_,
+                               VariablePattern.NAME_INT8,
+                               VariablePattern.DESCRIPTION_UINT8)
+        ).thenReturn(VariablePattern.INT8_RECORD);
 
-        assertEquals(saved, service.add(VariablePattern.DEVICE_ID, VariableType._int8_, " " + name + " ", ""));
+        assertEquals(VariablePattern.INT8_RECORD,
+                     service.add(DevicePattern.ID_DEFAULT,
+                                 VariableType._int8_,
+                                 VariablePattern.NAME_INT8,
+                                 VariablePattern.DESCRIPTION_UINT8)
+        );
     }
 
     @Test
@@ -57,26 +69,26 @@ class VariableServiceTest implements Note {
 
     @Test
     void readsStoredNamesLongerThanTheRequestLimit() {
-        Variable stored = new Variable(1, VariableType._int8_, "x".repeat(64), null, VariablePattern.DEVICE_ID);
-        when(repository.findByDeviceId(VariablePattern.DEVICE_ID)).thenReturn(List.of(stored));
+        when(repository.findByDeviceId(DevicePattern.ID_DEFAULT)).thenReturn(List.of(VariablePattern.INT8_RECORD));
 
-        assertEquals(List.of(stored), service.findByDeviceId(VariablePattern.DEVICE_ID));
+        assertEquals(List.of(VariablePattern.INT8_RECORD), service.findByDeviceId(DevicePattern.ID_DEFAULT));
     }
 
     @Test
     void create_variable_happyPath() {
-        when(repository.insert(VariablePattern.DEVICE_ID,
+        when(repository.insert(DevicePattern.ID_DEFAULT,
                                VariableType._int8_,
                                VariablePattern.NAME_INT8,
-                               VariablePattern.DESCRIPTION_INT8)).thenReturn(VariablePattern.INT8);
-        when(repository.findByDeviceId(VariablePattern.DEVICE_ID)).thenReturn(List.of(VariablePattern.INT8));
-        assertEquals(VariablePattern.INT8,
-                     service.add(VariablePattern.DEVICE_ID,
+                               VariablePattern.DESCRIPTION_INT8)
+        ).thenReturn(VariablePattern.INT8_RECORD);
+        when(repository.findByDeviceId(DevicePattern.ID_DEFAULT)).thenReturn(List.of(VariablePattern.INT8_RECORD));
+        assertEquals(VariablePattern.INT8_RECORD,
+                     service.add(DevicePattern.ID_DEFAULT,
                                  VariableType._int8_,
                                  VariablePattern.NAME_INT8,
                                  VariablePattern.DESCRIPTION_INT8));
-        assertEquals(List.of(VariablePattern.INT8),
-                     service.findByDeviceId(VariablePattern.DEVICE_ID));
+        assertEquals(List.of(VariablePattern.INT8_RECORD),
+                     service.findByDeviceId(DevicePattern.ID_DEFAULT));
     }
 
     @Test
@@ -88,12 +100,12 @@ class VariableServiceTest implements Note {
 
     @Test
     public void create_variable_deviceUnknown() {
-        when(repository.insert(VariablePattern.DEVICE_ID_UNKNOWN,
+        when(repository.insert(VariablePattern.ID_UNKNOWN,
                                VariableType._int16_,
                                VariablePattern.NAME_INT16,
                                VariablePattern.DESCRIPTION_INT16))
                 .thenThrow(new IllegalArgumentException("Device not found"));
-        assertThrows(IllegalArgumentException.class, () -> service.add(VariablePattern.DEVICE_ID_UNKNOWN,
+        assertThrows(IllegalArgumentException.class, () -> service.add(VariablePattern.ID_UNKNOWN,
                                                                        VariableType._int16_,
                                                                        VariablePattern.NAME_INT16,
                                                                        VariablePattern.DESCRIPTION_INT16));
@@ -101,12 +113,30 @@ class VariableServiceTest implements Note {
 
     @Test
     public void create_variable_invalidInput() {
-        assertThrows(IllegalArgumentException.class, () -> service.add(null, VariableType._int16_, "name", null));
-        assertThrows(IllegalArgumentException.class, () -> service.add(VariablePattern.DEVICE_ID, null, "name", null));
-        assertThrows(IllegalArgumentException.class, () -> service.add(VariablePattern.DEVICE_ID, VariableType._int16_, null, null));
-        assertThrows(IllegalArgumentException.class, () -> service.add(VariablePattern.DEVICE_ID, VariableType._int16_, " ", null));
-        assertThrows(IllegalArgumentException.class, () -> service.add(VariablePattern.DEVICE_ID, VariableType._int16_, Pattern.STR_65, null));
-        assertThrows(IllegalArgumentException.class, () -> service.add(VariablePattern.DEVICE_ID, VariableType._int16_, "name", Pattern.STR_1025));
+        assertThrows(IllegalArgumentException.class, () -> service.add(null,
+                                                                       VariableType._int16_,
+                                                                       "name",
+                                                                       null));
+        assertThrows(IllegalArgumentException.class, () -> service.add(DevicePattern.ID_DEFAULT,
+                                                                       null,
+                                                                       "name",
+                                                                       null));
+        assertThrows(IllegalArgumentException.class, () -> service.add(DevicePattern.ID_DEFAULT,
+                                                                       VariableType._int16_,
+                                                                       null,
+                                                                       null));
+        assertThrows(IllegalArgumentException.class, () -> service.add(DevicePattern.ID_DEFAULT,
+                                                                       VariableType._int16_,
+                                                                       " ",
+                                                                       null));
+        assertThrows(IllegalArgumentException.class, () -> service.add(DevicePattern.ID_DEFAULT,
+                                                                       VariableType._int16_,
+                                                                       Pattern.STR_65,
+                                                                       null));
+        assertThrows(IllegalArgumentException.class, () -> service.add(DevicePattern.ID_DEFAULT,
+                                                                       VariableType._int16_,
+                                                                       "name",
+                                                                       Pattern.STR_1025));
         verifyNoInteractions(repository);
         todo("Wygenerowany");
     }

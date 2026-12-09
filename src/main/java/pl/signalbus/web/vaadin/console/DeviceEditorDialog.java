@@ -7,15 +7,15 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import pl.signalbus.config.Msg;
-import pl.signalbus.model.Device;
-import pl.signalbus.repository.DeviceRepository;
+import pl.signalbus.model.DeviceRecord;
+import pl.signalbus.dao.DeviceDaoImpl;
 
 import java.util.UUID;
 
 final class DeviceEditorDialog extends Dialog {
 
-  DeviceEditorDialog(UUID consoleId, Device device, DeviceRepository devices, Runnable onSaved) {
-    setHeaderTitle(Msg.get(device == null ? "action.console.device.add" : "action.console.device.edit"));
+  DeviceEditorDialog(UUID consoleId, DeviceRecord deviceRecord, DeviceDaoImpl devices, Runnable onSaved) {
+    setHeaderTitle(Msg.get(deviceRecord == null ? "action.console.device.add" : "action.console.device.edit"));
 
     TextField name = new TextField(Msg.get("console.device.name"));
     name.setRequiredIndicatorVisible(true);
@@ -25,9 +25,9 @@ final class DeviceEditorDialog extends Dialog {
     TextArea description = new TextArea(Msg.get("console.device.description"));
     description.setMaxLength(1024);
     description.setWidthFull();
-    if (device != null) {
-      name.setValue(device.name());
-      description.setValue(device.description() == null ? "" : device.description());
+    if (deviceRecord != null) {
+      name.setValue(deviceRecord.name());
+      description.setValue(deviceRecord.description() == null ? "" : deviceRecord.description());
     }
 
     add(new VerticalLayout(name, description));
@@ -45,9 +45,9 @@ final class DeviceEditorDialog extends Dialog {
               }
 
               String deviceDescription = description.isEmpty() ? null : description.getValue();
-              if (device == null) {
+              if (deviceRecord == null) {
                 devices.insert(consoleId, deviceName, deviceDescription);
-              } else if (!devices.update(consoleId, device.id(), deviceName, deviceDescription)) {
+              } else if (!devices.update(consoleId, deviceRecord.id(), deviceName, deviceDescription)) {
                 Notification.show(Msg.get("console.device.missing"));
               }
 

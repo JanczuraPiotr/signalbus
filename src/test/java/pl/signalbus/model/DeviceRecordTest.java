@@ -1,9 +1,11 @@
 package pl.signalbus.model;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import tool.Note;
 
-class DeviceTest implements Note {
+@Tag("model")
+class DeviceRecordTest implements Note {
 
     @Test
     void todo() {

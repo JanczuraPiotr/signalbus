@@ -1,11 +1,12 @@
 package pl.signalbus;
 
-import org.junit.jupiter.api.Order;
+import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestMethodOrder;
 import pl.signalbus.config.Msg;
 import tool.Note;
 
-@Order(0)
+@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class TodoTest implements Note {
 
     @Test

@@ -7,15 +7,15 @@ import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import pl.signalbus.config.Msg;
 import pl.signalbus.model.MagistralaVariable;
-import pl.signalbus.model.Magistrala;
-import pl.signalbus.repository.MagistralaRepository;
-import pl.signalbus.repository.MagistralaRepository.Direction;
+import pl.signalbus.model.MagistralaRecord;
+import pl.signalbus.dao.MagistralaDaoImpl;
+import pl.signalbus.dao.MagistralaDaoImpl.Direction;
 
 import java.util.UUID;
 
 final class MagistralaVariableDialog extends Dialog {
 
-    MagistralaVariableDialog(UUID consoleId, Magistrala magistrala, MagistralaRepository repository, Runnable onSaved) {
+    MagistralaVariableDialog(UUID consoleId, MagistralaRecord magistrala, MagistralaDaoImpl repository, Runnable onSaved) {
         setHeaderTitle(Msg.get("action.console.magistrala.connect"));
         ComboBox<MagistralaVariable> variable = new ComboBox<>(Msg.get("console.magistrala.variable"));
         variable.setItems(repository.findAvailableVariables(consoleId));

@@ -54,7 +54,10 @@ dependencies {
     testRuntimeOnly 'org.testcontainers:testcontainers-postgresql'
     implementation 'nz.net.ultraq.thymeleaf:thymeleaf-layout-dialect'
     testImplementation 'com.github.mvysny.kaributesting:karibu-testing-v24:2.7.3'
-
+    testImplementation 'org.springframework.boot:spring-boot-testcontainers'
+    testImplementation 'org.testcontainers:testcontainers-junit-jupiter'
+    testImplementation 'org.testcontainers:testcontainers-postgresql'
+    testRuntimeOnly 'org.testcontainers:testcontainers-jdbc'
 }
 
 dependencyManagement {
@@ -68,11 +71,86 @@ tasks.withType(JavaCompile) {
 }
 
 tasks.named('test') {
-    useJUnitPlatform()
     systemProperty 'spring.profiles.active', 'test'
     systemProperty 'spring.output.ansi.enabled', 'always'
 
     jvmArgs '--enable-native-access=ALL-UNNAMED', '-XX:+EnableDynamicAgentLoading', '-Xshare:off'
+
+    outputs.upToDateWhen { false }
+
+    testLogging {
+        events = []
+        showExceptions = false
+        showCauses = false
+        showStackTraces = false
+        showStandardStreams = false
+    }
+
+    afterTest { desc, result ->
+        def reset  = "\u001B[0m"
+        def green  = "\u001B[32m"
+        def red    = "\u001B[31m"
+        def yellow = "\u001B[33m"
+        def blue   = "\u001B[34m"
+
+        def typeName = result.resultType.name()
+
+        if (typeName == 'SKIPPED' || typeName == 'SUCCESS') {
+            return
+        }
+
+        def color = switch (typeName) {
+            case 'SUCCESS' -> green
+            case 'FAILURE' -> red
+            default        -> yellow
+        }
+
+        def status = switch (typeName) {
+            case 'SUCCESS' -> 'PASSED'
+            case 'FAILURE' -> 'FAILED'
+            default        -> 'SKIPPED'
+        }
+
+        def className = desc.className
+        def simpleClassName = className.substring(desc.className.lastIndexOf('.') + 1)
+        def locationInfo = ""
+
+        if (typeName == 'FAILURE' && result.exception != null) {
+            def frame = result.exception.stackTrace.find { it.className.startsWith(desc.className) }
+            def where = frame != null ? "${frame.methodName}() : linia ${frame.lineNumber}" : "${desc.name}()"
+
+            def exClass = result.exception.class.simpleName
+            def rawMsg = result.exception.message ?: exClass
+            def cleanMsg = rawMsg.replaceAll("\\s+", " ").trim()
+
+            def reason = exClass.contains("Assertion") ? cleanMsg : "${exClass}: ${cleanMsg}"
+
+            locationInfo = "\n\t\u001B[2K[${where}] -> ${reason}"
+
+            println "\r\u001B[2K${color}${status} ${blue}${className} :: ${desc.displayName} : ${frame.lineNumber} ${color}${locationInfo}${reset}"
+        }
+
+    }
+
+    afterSuite { desc, result ->
+        if (!desc.parent) {
+            def reset = "\u001B[0m"
+            def color = result.failedTestCount > 0 ? "\u001B[31m" : "\u001B[32m"
+            println "\n\r\u001B[2K${color}Wynik testów: ${result.resultType} (${result.testCount} uruchomionych, ${result.successfulTestCount} zaliczonych, ${result.failedTestCount} błędów, ${result.skippedTestCount} pominiętych)${reset}"
+        }
+    }
+
+
+    useJUnitPlatform {
+        def includeTagsProp = System.getProperty('includeTags')
+        if (includeTagsProp) {
+            includeTags includeTagsProp.split(',')
+        }
+        def excludeTagsProp = System.getProperty('excludeTags')
+        if (excludeTagsProp) {
+            excludeTags excludeTagsProp.split(',')
+        }
+    }
 
     outputs.upToDateWhen { false }
     if (providers.gradleProperty('testConsoleOutput').isPresent()) {
@@ -83,6 +161,7 @@ tasks.named('test') {
         }
     }
 }
+
 
 tasks.named('bootTestRun') {
     systemProperty 'spring.profiles.active', 'test'

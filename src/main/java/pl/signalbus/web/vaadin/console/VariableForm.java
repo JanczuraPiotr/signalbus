@@ -7,7 +7,7 @@ import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.binder.Binder;
 import pl.signalbus.config.Msg;
 import pl.signalbus.config.SignalbusProperties;
-import pl.signalbus.model.Variable;
+import pl.signalbus.model.VariableRecord;
 import pl.signalbus.model.VariableType;
 import pl.signalbus.service.request.VariableRequest;
 
@@ -21,7 +21,7 @@ final class VariableForm extends FormLayout {
   private final Binder<Fields> binder = new Binder<>();
   private final SignalbusProperties.Variable properties;
 
-  VariableForm(Variable variable, SignalbusProperties.Variable properties) {
+  VariableForm(VariableRecord variable, SignalbusProperties.Variable properties) {
     this.properties = properties;
     setResponsiveSteps(new ResponsiveStep("0", 1));
     type.setItems(VariableType.values());

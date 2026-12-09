@@ -3,14 +3,14 @@ package pl.signalbus.web.vaadin.console;
 import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
 import com.vaadin.flow.component.notification.Notification;
 import pl.signalbus.config.Msg;
-import pl.signalbus.model.Magistrala;
-import pl.signalbus.repository.MagistralaRepository;
+import pl.signalbus.model.MagistralaRecord;
+import pl.signalbus.dao.MagistralaDaoImpl;
 
 import java.util.UUID;
 
 final class MagistralaDeletionDialog extends ConfirmDialog {
 
-  MagistralaDeletionDialog(UUID consoleId, Magistrala magistrala, MagistralaRepository magistrale, Runnable onDeleted) {
+  MagistralaDeletionDialog(UUID consoleId, MagistralaRecord magistrala, MagistralaDaoImpl magistrale, Runnable onDeleted) {
     setHeader(Msg.get("action.console.magistrala.delete"));
     setText(Msg.get("console.magistrala.delete.confirm", magistrala.name()));
     setCancelable(true);

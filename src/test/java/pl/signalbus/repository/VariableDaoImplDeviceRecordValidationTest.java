@@ -2,6 +2,7 @@ package pl.signalbus.repository;
 
 import org.jooq.DSLContext;
 import org.junit.jupiter.api.Test;
+import pl.signalbus.dao.VariableDaoImpl;
 import pl.signalbus.model.VariableType;
 
 import java.util.UUID;
@@ -15,13 +16,13 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 
-class VariableRepositoryDeviceValidationTest implements Note {
+class VariableDaoImplDeviceRecordValidationTest implements Note {
 
     @Test
     void rejectsUnknownDeviceBeforeInserting() {
         var database = mock(DSLContext.class);
         var deviceId = UUID.randomUUID();
-        var repository = new VariableRepository(database);
+        var repository = new VariableDaoImpl(database);
 
         var exception = assertThrows(IllegalArgumentException.class,
                 () -> repository.insert(deviceId, VariableType._int16_, "name", null));
@@ -35,7 +36,7 @@ class VariableRepositoryDeviceValidationTest implements Note {
     @Test
     void rejectsNullDeviceBeforeAccessingDatabase() {
         var database = mock(DSLContext.class);
-        var repository = new VariableRepository(database);
+        var repository = new VariableDaoImpl(database);
 
         assertThrows(IllegalArgumentException.class,
                 () -> repository.insert(null, VariableType._int16_, "name", null));

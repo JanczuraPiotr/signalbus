@@ -11,9 +11,9 @@ import com.vaadin.flow.router.Route;
 import jakarta.annotation.security.RolesAllowed;
 import org.springframework.security.core.context.SecurityContextHolder;
 import pl.signalbus.config.Msg;
-import pl.signalbus.model.Magistrala;
+import pl.signalbus.model.MagistralaRecord;
 import pl.signalbus.model.MagistralaVariable;
-import pl.signalbus.repository.MagistralaRepository;
+import pl.signalbus.dao.MagistralaDaoImpl;
 import pl.signalbus.security.UserRole;
 
 import java.util.UUID;
@@ -25,11 +25,11 @@ import java.util.stream.Collectors;
 @RolesAllowed(UserRole.CONSOLE)
 public class MagistralaView extends VerticalLayout implements ConsoleMenuProvider, HasDynamicTitle {
 
-    private final MagistralaRepository magistrale;
+    private final MagistralaDaoImpl magistrale;
     private final UUID consoleId;
-    private final Grid<Magistrala> grid = new Grid<>();
+    private final Grid<MagistralaRecord> grid = new Grid<>();
 
-    public MagistralaView(MagistralaRepository magistrale) {
+    public MagistralaView(MagistralaDaoImpl magistrale) {
         this.magistrale = magistrale;
         this.consoleId = UUID.fromString(SecurityContextHolder.getContext().getAuthentication().getName());
         setSpacing(true);
@@ -37,8 +37,8 @@ public class MagistralaView extends VerticalLayout implements ConsoleMenuProvide
         setHeightFull();
 
         grid.setHeightFull();
-        grid.addColumn(Magistrala::name).setHeader(Msg.get("console.magistrala.name")).setAutoWidth(true);
-        grid.addColumn(Magistrala::description).setHeader(Msg.get("console.magistrala.description"));
+        grid.addColumn(MagistralaRecord::name).setHeader(Msg.get("console.magistrala.name")).setAutoWidth(true);
+        grid.addColumn(MagistralaRecord::description).setHeader(Msg.get("console.magistrala.description"));
         grid.addColumn(magistrala -> magistrale.findVariables(consoleId, magistrala.id()).stream()
                                                .map(MagistralaVariable::label).collect(Collectors.joining(", ")))
                 .setHeader(Msg.get("console.magistrala.variables"));
@@ -68,15 +68,15 @@ public class MagistralaView extends VerticalLayout implements ConsoleMenuProvide
         grid.setItems(magistrale.findAll(consoleId));
     }
 
-    private void openEditor(Magistrala magistrala) {
+    private void openEditor(MagistralaRecord magistrala) {
         new MagistralaEditorDialog(consoleId, magistrala, magistrale, this::refreshGrid).open();
     }
 
-    private void openConnectDialog(Magistrala magistrala) {
+    private void openConnectDialog(MagistralaRecord magistrala) {
         new MagistralaVariableDialog(consoleId, magistrala, magistrale, this::refreshGrid).open();
     }
 
-    private void confirmDeletion(Magistrala magistrala) {
+    private void confirmDeletion(MagistralaRecord magistrala) {
         new MagistralaDeletionDialog(consoleId, magistrala, magistrale, this::refreshGrid).open();
     }
 }

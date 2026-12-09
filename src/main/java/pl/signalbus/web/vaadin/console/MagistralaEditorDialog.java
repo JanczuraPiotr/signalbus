@@ -7,14 +7,14 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import pl.signalbus.config.Msg;
-import pl.signalbus.model.Magistrala;
-import pl.signalbus.repository.MagistralaRepository;
+import pl.signalbus.model.MagistralaRecord;
+import pl.signalbus.dao.MagistralaDaoImpl;
 
 import java.util.UUID;
 
 final class MagistralaEditorDialog extends Dialog {
 
-  MagistralaEditorDialog(UUID consoleId, Magistrala magistrala, MagistralaRepository magistrale, Runnable onSaved) {
+  MagistralaEditorDialog(UUID consoleId, MagistralaRecord magistrala, MagistralaDaoImpl magistrale, Runnable onSaved) {
     setHeaderTitle(Msg.get(magistrala == null ? "action.console.magistrala.add" : "action.console.magistrala.edit"));
     TextField name = new TextField(Msg.get("console.magistrala.name"));
     name.setRequiredIndicatorVisible(true);

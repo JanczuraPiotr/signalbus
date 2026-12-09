@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import tool.Note;
 
+@Tag("model")
 class VariableTypeIntegrationTest implements Note {
 
     @Tag("integration")

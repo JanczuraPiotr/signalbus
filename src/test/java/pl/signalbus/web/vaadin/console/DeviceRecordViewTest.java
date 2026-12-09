@@ -20,12 +20,15 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
+import pattern.ConsolePattern;
+import pattern.DevicePattern;
+import pattern.Pattern;
 import pl.signalbus.config.Msg;
 import pl.signalbus.config.SignalbusProperties;
-import pl.signalbus.repository.DeviceRepository;
-import pl.signalbus.model.Device;
+import pl.signalbus.dao.DeviceDaoImpl;
+import pl.signalbus.model.DeviceRecord;
 import pl.signalbus.model.VariableType;
-import pl.signalbus.model.Variable;
+import pl.signalbus.model.VariableRecord;
 import pl.signalbus.service.VariableService;
 
 import java.util.Optional;
@@ -46,13 +49,13 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.when;
 
 @Tag("console-view")
-public class DeviceViewTest implements Note {
+public class DeviceRecordViewTest implements Note {
 
     private DeviceView deviceView;
     private VariableService variables;
-    private DeviceRepository devices;
+    private DeviceDaoImpl devices;
     private final UUID consoleId = UUID.randomUUID();
-    private final SignalbusProperties properites = new SignalbusProperties(new SignalbusProperties.Variable(1, 10, 11));
+    private final SignalbusProperties properties = new SignalbusProperties(new SignalbusProperties.Variable(1, 10, 11));
 
     @BeforeEach
     void setUp() {
@@ -61,8 +64,8 @@ public class DeviceViewTest implements Note {
                 new UsernamePasswordAuthenticationToken(consoleId.toString(), "password"));
 
         variables = mock(VariableService.class);
-        when(variables.limits()).thenReturn(properites.variable());
-        devices = mock(DeviceRepository.class);
+        when(variables.limits()).thenReturn(properties.variable());
+        devices = mock(DeviceDaoImpl.class);
         deviceView = new DeviceView(devices, variables);
         UI.getCurrent().add(deviceView);
     }
@@ -93,20 +96,25 @@ public class DeviceViewTest implements Note {
 
     @Test
     void variableDetailsAndEditor() throws Exception {
-        Device device = new Device(UUID.randomUUID(), "Urządzenie", null, consoleId);
-        Variable variable = new Variable(1, VariableType._int16_, "temperatura", null, device.id());
-        Variable existing = new Variable(2, VariableType._int16_, "ciśnienie", null, device.id());
-        when(devices.findAll(consoleId)).thenReturn(List.of(device));
-        when(variables.findByDeviceId(device.id())).thenReturn(List.of(existing), List.of(existing, variable));
+
+        VariableRecord variable  =new VariableRecord(1,
+                                                     VariableType._int16_,
+                                                     "temperatura", null, DevicePattern.ID, Pattern.MOMENT_ANY);
+        VariableRecord existing = new VariableRecord(2, VariableType._int16_, "ciśnienie", null, DevicePattern.ID, Pattern.MOMENT_ANY);
+
+
+        when(devices.findAll(consoleId)).thenReturn(List.of(DevicePattern.DEVICE));
+        when(variables.findByDeviceId(DevicePattern.ID)).thenReturn(List.of(existing), List.of(existing, variable));
+
         deviceView = new DeviceView(devices, variables);
         UI.getCurrent().add(deviceView);
         TreeGrid<?> grid = (TreeGrid<?>) deviceView.getChildren().filter(TreeGrid.class::isInstance).findFirst().orElseThrow();
-        assertEquals(List.of(device), grid.getTreeData().getRootItems());
-        assertTrue(grid.getTreeData().getChildren(null).contains(device));
-        var method = DeviceView.class.getDeclaredMethod("openVariableEditor", Device.class);
+        assertEquals(List.of(DevicePattern.DEVICE), grid.getTreeData().getRootItems());
+        assertTrue(grid.getTreeData().getChildren(null).contains(DevicePattern.DEVICE));
+        var method = DeviceView.class.getDeclaredMethod("openVariableEditor", DeviceRecord.class);
         method.setAccessible(true);
-        method.invoke(deviceView, device);
-        verify(variables).findByDeviceId(device.id());
+        method.invoke(deviceView, DevicePattern.DEVICE);
+        verify(variables).findByDeviceId(DevicePattern.ID);
 
         Dialog dialog = _get(Dialog.class);
         FormLayout form = (FormLayout) dialog.getChildren().findFirst().orElseThrow();
@@ -122,7 +130,7 @@ public class DeviceViewTest implements Note {
 
         type.clear();
         name.setValue(" ");
-        description.setValue("a".repeat(properites.variable().maxDescriptionLength() + 1));
+        description.setValue("a".repeat(properties.variable().maxDescriptionLength() + 1));
         save.click();
         assertTrue(name.isInvalid());
         assertTrue(type.isInvalid());
@@ -130,7 +138,7 @@ public class DeviceViewTest implements Note {
         assertTrue(dialog.isOpened());
         verify(variables, never()).add(any(), any(), any(), any());
 
-        name.setValue("a".repeat(properites.variable().maxNameLength() + 1));
+        name.setValue("a".repeat(properties.variable().maxNameLength() + 1));
         save.click();
         assertTrue(name.isInvalid());
         verify(variables, never()).add(any(), any(), any(), any());
@@ -141,26 +149,26 @@ public class DeviceViewTest implements Note {
         description.clear();
         name.setValue(" temp ");
         save.click();
-        verify(variables).add(device.id(), VariableType.DEFAULT, "temp", null);
-        verify(variables, org.mockito.Mockito.times(2)).findByDeviceId(device.id());
-        assertEquals(List.of(existing, variable), ((TreeGrid<Object>) grid).getTreeData().getChildren(device));
-        assertTrue(((TreeGrid<Object>) grid).isExpanded(device));
+        verify(variables).add(DevicePattern.ID, VariableType.DEFAULT, "temp", null);
+        verify(variables, org.mockito.Mockito.times(2)).findByDeviceId(DevicePattern.ID);
+        assertEquals(List.of(existing, variable), ((TreeGrid<Object>) grid).getTreeData().getChildren(DevicePattern.DEVICE));
+        assertTrue(((TreeGrid<Object>) grid).isExpanded(DevicePattern.DEVICE));
 
         todo("AI");
     }
 
     @Test
     void editVariableAndRefreshBranch() throws Exception {
-        Device device = new Device(UUID.randomUUID(), "Urządzenie", null, consoleId);
-        Variable variable = new Variable(1, VariableType._int16_, "temperatura", "opis", device.id());
-        Variable updated = new Variable(1, VariableType._int16_, "nowa", "opis", device.id());
-        when(devices.findAll(consoleId)).thenReturn(List.of(device));
-        when(variables.findByDeviceId(device.id())).thenReturn(List.of(variable), List.of(updated));
+        DeviceRecord deviceRecord = new DeviceRecord(ConsolePattern.ID, "Urządzenie", null, consoleId, Pattern.MOMENT_ANY);
+        VariableRecord variable = new VariableRecord(1, VariableType._int16_, "temperatura", "opis", deviceRecord.id(), Pattern.MOMENT_ANY);
+        VariableRecord updated = new VariableRecord(1, VariableType._int16_, "nowa", "opis", deviceRecord.id(), Pattern.MOMENT_ANY);
+        when(devices.findAll(consoleId)).thenReturn(List.of(deviceRecord));
+        when(variables.findByDeviceId(deviceRecord.id())).thenReturn(List.of(variable), List.of(updated));
         when(variables.update(1, VariableType._int16_, "nowa", "opis")).thenReturn(true);
         deviceView = new DeviceView(devices, variables);
         UI.getCurrent().add(deviceView);
         TreeGrid<Object> grid = (TreeGrid<Object>) deviceView.getChildren().filter(TreeGrid.class::isInstance).findFirst().orElseThrow();
-        var method = DeviceView.class.getDeclaredMethod("openVariableEditor", Variable.class);
+        var method = DeviceView.class.getDeclaredMethod("openVariableEditor", VariableRecord.class);
         method.setAccessible(true);
         method.invoke(deviceView, variable);
         Dialog dialog = _get(Dialog.class);
@@ -178,30 +186,30 @@ public class DeviceViewTest implements Note {
         name.setValue(" nowa ");
         save.click();
         verify(variables).update(1, VariableType._int16_, "nowa", "opis");
-        assertEquals(List.of(updated), grid.getTreeData().getChildren(device));
-        assertTrue(grid.isExpanded(device));
+        assertEquals(List.of(updated), grid.getTreeData().getChildren(deviceRecord));
+        assertTrue(grid.isExpanded(deviceRecord));
         todo("AI");
     }
 
     @Test
     void deleteVariableAfterConfirmation() throws Exception {
-        Device device = new Device(UUID.randomUUID(), "Urządzenie", null, consoleId);
-        Variable variable = new Variable(1, VariableType._int16_, "temperatura", null, device.id());
-        when(devices.findAll(consoleId)).thenReturn(List.of(device));
-        when(variables.findByDeviceId(device.id())).thenReturn(List.of(variable), List.of());
+        DeviceRecord deviceRecord = new DeviceRecord(ConsolePattern.ID, "Urządzenie", null, consoleId, Pattern.MOMENT_ANY);
+        VariableRecord variable = new VariableRecord(1, VariableType._int16_, "temperatura", null, deviceRecord.id(), Pattern.MOMENT_ANY);
+        when(devices.findAll(consoleId)).thenReturn(List.of(deviceRecord));
+        when(variables.findByDeviceId(deviceRecord.id())).thenReturn(List.of(variable), List.of());
         when(variables.delete(1)).thenReturn(true);
         deviceView = new DeviceView(devices, variables);
         UI.getCurrent().add(deviceView);
         TreeGrid<Object> grid = (TreeGrid<Object>) deviceView.getChildren().filter(TreeGrid.class::isInstance).findFirst().orElseThrow();
-        var method = DeviceView.class.getDeclaredMethod("confirmVariableDeletion", Variable.class);
+        var method = DeviceView.class.getDeclaredMethod("confirmVariableDeletion", VariableRecord.class);
         method.setAccessible(true);
         method.invoke(deviceView, variable);
         verify(variables, never()).delete(1);
         ConfirmDialog dialog = _get(ConfirmDialog.class);
         ComponentUtil.fireEvent(dialog, new ConfirmDialog.ConfirmEvent(dialog, true));
         verify(variables).delete(1);
-        assertTrue(grid.getTreeData().getChildren(device).isEmpty());
-        assertEquals(List.of(device), grid.getTreeData().getRootItems());
+        assertTrue(grid.getTreeData().getChildren(deviceRecord).isEmpty());
+        assertEquals(List.of(deviceRecord), grid.getTreeData().getRootItems());
         todo("AI");
     }
 

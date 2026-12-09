@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import tool.Note;
 
-class DeviceViewIntegrationTest implements Note {
+class DeviceRecordViewIntegrationTest implements Note {
 
     @Tag("integration")
     @Test
