@@ -51,7 +51,7 @@ public class MagistralaDaoImpl implements MagistralaDao {
         // TODO: 2026 gru 09   TODO użyj JOOQ
         return dsl.fetch("""
                 select v.id, v.name, d.name as device_name, d.id as device_id
-                from variable v join deviceRecord d on d.id = v.device_id
+                from variable v join device d on d.id = v.device_id
                 where d.console_id = ? and not exists
                     (select 1 from magistrala_variable mv where mv.variable_id = v.id)
                 order by d.name, v.name, v.id
@@ -64,7 +64,7 @@ public class MagistralaDaoImpl implements MagistralaDao {
         return dsl.fetch("""
                 select v.id, v.name, d.name as device_name, d.id as device_id
                 from magistrala_variable mv join magistrala m on m.id = mv.magistrala_id
-                join variable v on v.id = mv.variable_id join deviceRecord d on d.id = v.device_id
+                join variable v on v.id = mv.variable_id join device d on d.id = v.device_id
                 where m.console_id = ? and m.id = ? and d.console_id = ?
                 order by d.name, v.name, v.id
                 """, consoleId, magistralaId, consoleId).map(r -> new MagistralaVariable(r.get("id", Long.class),
@@ -79,7 +79,7 @@ public class MagistralaDaoImpl implements MagistralaDao {
         return dsl.execute("""
                 insert into magistrala_variable (variable_id, magistrala_id, direction)
                 select v.id, m.id, cast(? as magistrala_direction)
-                from variable v join deviceRecord d on d.id = v.device_id
+                from variable v join device d on d.id = v.device_id
                 join magistrala m on m.console_id = d.console_id
                 where d.console_id = ? and m.id = ? and v.id = ?
                 on conflict (variable_id) do nothing
