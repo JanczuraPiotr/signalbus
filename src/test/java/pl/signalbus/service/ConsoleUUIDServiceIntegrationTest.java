@@ -12,4 +12,10 @@ class ConsoleUUIDServiceIntegrationTest implements Note {
         todo("ConsoleUUIDService — testy integracyjne",
                 "Sprawdzić wstrzykiwanie usługi do kontrolera API i kreatora oraz format UUID w obu ścieżkach.");
     }
+
+    @Test
+    void proponowaneTesty() {
+        todo("Propozycja dla ConsoleUUIDServiceIntegrationTest",
+                "Sprawdzić, czy UUID otrzymany przez API można wykorzystać przy tworzeniu konsoli.");
+    }
 }

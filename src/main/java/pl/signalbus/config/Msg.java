@@ -3,9 +3,6 @@ package pl.signalbus.config;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.MessageSource;
-import org.springframework.context.annotation.Profile;
-import org.springframework.core.env.Profiles;
-import org.springframework.core.env.StandardEnvironment;
 import org.springframework.context.NoSuchMessageException;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.context.support.ResourceBundleMessageSource;
@@ -22,14 +19,12 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Component
-@Profile("!test")
 public class Msg {
     private final MessageSource messageSource;
     private final ResourceLoader resourceLoader;
     private final Map<String, String> fileCache = new ConcurrentHashMap<>();
     private String contentSourceDirectory = "";
-    private static volatile Msg instance = new StandardEnvironment().acceptsProfiles(Profiles.of("test"))
-            ? new TestMsg() : new Msg();
+    private static volatile Msg instance = new Msg();
 
     protected Msg() {
         ResourceBundleMessageSource defaultSource = new ResourceBundleMessageSource();

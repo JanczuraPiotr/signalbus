@@ -12,4 +12,10 @@ class SettingsViewIntegrationTest implements Note {
         todo("SettingsView — testy integracyjne",
                 "Wejść do ustawień z pulpitu konsoli i sprawdzić tytuł oraz zastąpienie poprzedniego menu.");
     }
+
+    @Test
+    void proponowaneTesty() {
+        todo("Propozycja dla SettingsViewIntegrationTest",
+                "Otworzyć ustawienia bezpośrednio po zalogowaniu i porównać menu z wejściem przez pulpit.");
+    }
 }

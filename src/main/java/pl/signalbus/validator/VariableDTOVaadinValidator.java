@@ -35,16 +35,14 @@ public class VariableDTOVaadinValidator implements ConstraintValidator<VariableD
         boolean valid = true;
         context.disableDefaultConstraintViolation();
 
-        if (request.name() == null || request.name()
-                                             .isBlank()) {
+        if (request.name() == null || request.name().isBlank()) {
             context.buildConstraintViolationWithTemplate(Msg.get("variable.e.name.none"))
                    .addPropertyNode("name")
                    .addConstraintViolation()
             ;
             valid = false;
         } else {
-            int len = request.name()
-                             .length();
+            int len = request.name().length();
             if (len < nameMinLength || len > nameMaxLength) {
                 context.buildConstraintViolationWithTemplate(Msg.get("variable.e.name.size",
                                                                      nameMinLength,
@@ -56,11 +54,17 @@ public class VariableDTOVaadinValidator implements ConstraintValidator<VariableD
             }
         }
 
-        if (request.description() != null && request.description()
-                                                    .length() > descriptionMaxLength) {
-            context.buildConstraintViolationWithTemplate(Msg.get("variable.e.description",
-                                                                 descriptionMaxLength))
+        if (request.description() != null && request.description().length() > descriptionMaxLength) {
+            context.buildConstraintViolationWithTemplate(Msg.get("variable.e.description", descriptionMaxLength))
                    .addPropertyNode("description")
+                   .addConstraintViolation()
+            ;
+            valid = false;
+        }
+
+        if (request.deviceId() == null) {
+            context.buildConstraintViolationWithTemplate(Msg.get("variable.e.device.none"))
+                   .addPropertyNode("deviceId")
                    .addConstraintViolation()
             ;
             valid = false;

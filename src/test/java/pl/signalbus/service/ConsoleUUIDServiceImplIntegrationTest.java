@@ -12,4 +12,10 @@ class ConsoleUUIDServiceImplIntegrationTest implements Note {
         todo("ConsoleUUIDServiceImpl — testy integracyjne",
                 "Potwierdzić, że Spring rejestruje implementację i udostępnia ją przez interfejs ConsoleUUIDService.");
     }
+
+    @Test
+    void proponowaneTesty() {
+        todo("Propozycja dla ConsoleUUIDServiceImplIntegrationTest",
+                "Wykonać równoległe wywołania tej samej instancji usługi Springa i sprawdzić unikalność UUID.");
+    }
 }

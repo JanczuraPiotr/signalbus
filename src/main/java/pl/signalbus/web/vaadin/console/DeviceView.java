@@ -12,8 +12,8 @@ import com.vaadin.flow.data.provider.hierarchy.TreeData;
 import jakarta.annotation.security.RolesAllowed;
 import org.springframework.security.core.context.SecurityContextHolder;
 import pl.signalbus.config.Msg;
-import pl.signalbus.model.DeviceRecord;
-import pl.signalbus.model.VariableRecord;
+import pl.signalbus.model.Device;
+import pl.signalbus.model.Variable;
 import pl.signalbus.dao.DeviceDaoImpl;
 import pl.signalbus.security.UserRole;
 import pl.signalbus.service.VariableService;
@@ -38,21 +38,21 @@ public class DeviceView extends VerticalLayout implements ConsoleMenuProvider, H
     setPadding(true);
 
     grid.setHeightFull();
-    grid.addHierarchyColumn(item -> item instanceof DeviceRecord deviceRecord ? deviceRecord.name() : ((VariableRecord) item).name())
+    grid.addHierarchyColumn(item -> item instanceof Device deviceRecord ? deviceRecord.name() : ((Variable) item).name())
         .setHeader(Msg.get("console.device.name"))
         .setAutoWidth(true);
-    grid.addColumn(item -> item instanceof VariableRecord variable ? variable.type()
-                                                                             .toString() : "")
+    grid.addColumn(item -> item instanceof Variable variable ? variable.type()
+                                                                       .toString() : "")
         .setHeader(Msg.get("console.variable.type"));
-    grid.addColumn(item -> item instanceof DeviceRecord deviceRecord ? deviceRecord.description() : ((VariableRecord) item).description())
+    grid.addColumn(item -> item instanceof Device deviceRecord ? deviceRecord.description() : ((Variable) item).description())
         .setHeader(Msg.get("console.device.description"));
-    grid.addComponentColumn(item -> item instanceof DeviceRecord deviceRecord ? new HorizontalLayout(
+    grid.addComponentColumn(item -> item instanceof Device deviceRecord ? new HorizontalLayout(
         new Button(Msg.get("action.console.device.edit"), event -> openEditor(deviceRecord)),
         new Button(Msg.get("action.console.device.delete"), event -> confirmDeletion(deviceRecord)),
         new Button(Msg.get("action.console.variable.add"), event -> openVariableEditor(deviceRecord)))
         : new HorizontalLayout(
-            new Button(Msg.get("action.console.variable.edit"), event -> openVariableEditor((VariableRecord) item)),
-            new Button(Msg.get("action.console.variable.delete"), event -> confirmVariableDeletion((VariableRecord) item))))
+            new Button(Msg.get("action.console.variable.edit"), event -> openVariableEditor((Variable) item)),
+            new Button(Msg.get("action.console.variable.delete"), event -> confirmVariableDeletion((Variable) item))))
         .setAutoWidth(true)
         .setFlexGrow(0);
 
@@ -76,7 +76,7 @@ public class DeviceView extends VerticalLayout implements ConsoleMenuProvider, H
 
   private void refreshGrid() {
     TreeData<Object> data = new TreeData<>();
-    for (DeviceRecord deviceRecord : devices.findAll(consoleId)) {
+    for (Device deviceRecord : devices.findAll(consoleId)) {
       data.addItem(null, deviceRecord);
       variables.findByDeviceId(deviceRecord.id())
           .forEach(variable -> data.addItem(deviceRecord, variable));
@@ -84,19 +84,19 @@ public class DeviceView extends VerticalLayout implements ConsoleMenuProvider, H
     grid.setTreeData(data);
   }
 
-  private void openVariableEditor(DeviceRecord deviceRecord) {
+  private void openVariableEditor(Device deviceRecord) {
     openVariableEditor(deviceRecord, null);
   }
 
-  private void openVariableEditor(VariableRecord variable) {
-    openVariableEditor((DeviceRecord) grid.getTreeData().getParent(variable), variable);
+  private void openVariableEditor(Variable variable) {
+    openVariableEditor((Device) grid.getTreeData().getParent(variable), variable);
   }
 
-  private void openVariableEditor(DeviceRecord deviceRecord, VariableRecord variable) {
+  private void openVariableEditor(Device deviceRecord, Variable variable) {
     new VariableEditorDialog(deviceRecord, variable, variables, () -> refreshVariables(deviceRecord)).open();
   }
 
-  private void refreshVariables(DeviceRecord deviceRecord) {
+  private void refreshVariables(Device deviceRecord) {
     TreeData<Object> data = grid.getTreeData();
     List.copyOf(data.getChildren(deviceRecord)).forEach(data::removeItem);
     variables.findByDeviceId(deviceRecord.id()).forEach(variable -> data.addItem(deviceRecord, variable));
@@ -104,16 +104,16 @@ public class DeviceView extends VerticalLayout implements ConsoleMenuProvider, H
     grid.expand(deviceRecord);
   }
 
-  private void confirmVariableDeletion(VariableRecord variable) {
-    DeviceRecord deviceRecord = (DeviceRecord) grid.getTreeData().getParent(variable);
+  private void confirmVariableDeletion(Variable variable) {
+    Device deviceRecord = (Device) grid.getTreeData().getParent(variable);
     new VariableDeletionDialog(variable, variables, () -> refreshVariables(deviceRecord)).open();
   }
 
-  private void openEditor(DeviceRecord deviceRecord) {
+  private void openEditor(Device deviceRecord) {
     new DeviceEditorDialog(consoleId, deviceRecord, devices, this::refreshGrid).open();
   }
 
-  private void confirmDeletion(DeviceRecord deviceRecord) {
+  private void confirmDeletion(Device deviceRecord) {
     new DeviceDeletionDialog(consoleId, deviceRecord, devices, this::refreshGrid).open();
   }
 }

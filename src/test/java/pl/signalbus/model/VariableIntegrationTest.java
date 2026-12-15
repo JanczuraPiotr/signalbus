@@ -13,4 +13,10 @@ class VariableIntegrationTest implements Note {
         todo("Variable — testy integracyjne",
                 "Zapisać zmienną i odczytać ją przez repozytorium, porównując wszystkie pola rekordu z danymi zapisu.");
     }
+
+    @Test
+    void proponowaneTesty() {
+        todo("Propozycja dla VariableIntegrationTest",
+                "Po zmianie opisu odczytać zmienną ponownie i sprawdzić zachowanie deviceId i typu.");
+    }
 }

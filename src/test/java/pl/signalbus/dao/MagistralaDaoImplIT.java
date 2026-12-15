@@ -13,9 +13,9 @@ import org.springframework.boot.testcontainers.service.connection.ServiceConnect
 import org.springframework.context.annotation.Import;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
-import pl.signalbus.model.MagistralaRecord;
+import pl.signalbus.model.Magistrala;
 import tool.Note;
-import tool.PostgresTestDatabase;
+import tool.DBMock;
 import tool.TestClock;
 import tool.TestClockConfig;
 
@@ -32,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class MagistralaDaoImplIT implements Note {
 
     @ServiceConnection
-    static PostgreSQLContainer postgres = PostgresTestDatabase.CONTAINER;
+    static PostgreSQLContainer postgres = DBMock.DB;
 
     @Autowired
     private DSLContext dsl;
@@ -46,7 +46,7 @@ class MagistralaDaoImplIT implements Note {
     @BeforeEach
     void setUp() {
         testClock.reset();
-        PostgresTestDatabase.resetDatabase(dsl);
+        DBMock.resetDatabasePublic(dsl);
     }
 
     @Test
@@ -76,7 +76,7 @@ class MagistralaDaoImplIT implements Note {
             return new MockResult[]{new MockResult(1, result)};
         });
         var repository = new MagistralaDaoImpl(DSL.using(connection, SQLDialect.POSTGRES));
-        assertEquals(List.of(new MagistralaRecord(1L, "bus", null, consoleId)), repository.findAll(consoleId));
+        assertEquals(List.of(new Magistrala(1L, "bus", null, consoleId)), repository.findAll(consoleId));
     }
 
     @Test

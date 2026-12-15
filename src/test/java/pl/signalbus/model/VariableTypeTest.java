@@ -12,4 +12,10 @@ class VariableTypeTest implements Note {
         todo("VariableType — testy jednostkowe",
                 "Sprawdzić typ domyślny oraz tekstową reprezentację każdego typu używaną przez formularz.");
     }
+
+    @Test
+    void proponowaneTesty() {
+        todo("Propozycja dla VariableTypeTest",
+                "Sprawdzić unikalność etykiet toString() wszystkich typów w selektorze.");
+    }
 }

@@ -12,4 +12,10 @@ class MagistralaVariableTest implements Note {
         todo("MagistralaVariable — testy jednostkowe",
                 "Sprawdzić równość rekordów i etykietę zawierającą nazwę oraz identyfikator urządzenia i zmiennej, również dla powtarzających się nazw.");
     }
+
+    @Test
+    void proponowaneTesty() {
+        todo("Propozycja dla MagistralaVariableTest",
+                "Porównać etykiety dwóch zmiennych o identycznych nazwach urządzeń i zmiennych, lecz różnych UUID urządzeń.");
+    }
 }

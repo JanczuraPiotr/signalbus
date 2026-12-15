@@ -2,8 +2,8 @@ package pl.signalbus.dao;
 
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Repository;
+import pl.signalbus.model.Magistrala;
 import pl.signalbus.model.MagistralaVariable;
-import pl.signalbus.model.MagistralaRecord;
 
 import java.util.List;
 import java.util.UUID;
@@ -17,12 +17,12 @@ public class MagistralaDaoImpl implements MagistralaDao {
         this.dsl = dsl;
     }
 
-    public List<MagistralaRecord> findAll(UUID consoleId) {
+    public List<Magistrala> findAll(UUID consoleId) {
         return dsl.select(ID, NAME, DESCRIPTION, CONSOLE_ID)
                   .from(TABLE)
                   .where(CONSOLE_ID.eq(consoleId))
                   .orderBy(NAME, ID)
-                  .fetch(record -> new MagistralaRecord(record.value1(), record.value2(), record.value3(), record.value4()));
+                  .fetch(record -> new Magistrala(record.value1(), record.value2(), record.value3(), record.value4()));
     }
 
     public void insert(UUID consoleId, String name, String description) {

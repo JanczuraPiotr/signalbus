@@ -10,4 +10,10 @@ class CustomInternalServerErrorViewTest implements Note {
         todo("CustomInternalServerErrorView — testy jednostkowe",
                 "Sprawdzić tytuł i zawartość widoku dla wyjątku przekazanego do setErrorParameter.");
     }
+
+    @Test
+    void proponowaneTesty() {
+        todo("Propozycja dla CustomInternalServerErrorViewTest",
+                "Sprawdzić, czy widok obsługuje wyjątek bez komunikatu i nie wyświetla tekstu null.");
+    }
 }

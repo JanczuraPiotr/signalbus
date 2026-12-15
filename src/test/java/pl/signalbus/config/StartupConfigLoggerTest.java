@@ -25,4 +25,10 @@ class StartupConfigLoggerTest implements Note {
         todo("StartupConfigLogger — testy integracyjne",
                 "Sprawdzić treść logów startowych dla różnych profili i portu przydzielonego przez serwer.");
     }
+
+    @Test
+    void proponowaneTesty() {
+        todo("Propozycja dla StartupConfigLoggerTest",
+                "Uruchomić aplikację z nadpisanym limitem długości nazwy i sprawdzić wartość w logu startowym.");
+    }
 }

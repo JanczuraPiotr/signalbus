@@ -4,13 +4,13 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.notification.Notification;
 import pl.signalbus.config.Msg;
-import pl.signalbus.model.DeviceRecord;
-import pl.signalbus.model.VariableRecord;
+import pl.signalbus.model.Device;
+import pl.signalbus.model.Variable;
 import pl.signalbus.service.VariableService;
 
 final class VariableEditorDialog extends Dialog {
 
-  VariableEditorDialog(DeviceRecord deviceRecord, VariableRecord variable, VariableService variables, Runnable onSaved) {
+  VariableEditorDialog(Device deviceRecord, Variable variable, VariableService variables, Runnable onSaved) {
     setHeaderTitle(Msg.get(variable == null ? "action.console.variable.add" : "action.console.variable.edit"));
     VariableForm form = new VariableForm(variable, variables.limits());
     add(form);

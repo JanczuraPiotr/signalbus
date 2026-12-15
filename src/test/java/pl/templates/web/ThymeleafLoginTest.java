@@ -65,4 +65,16 @@ public class ThymeleafLoginTest extends ThymeleafTestBase {
         assertEquals(Msg.get("login.logout"), doc.select("main .apla form p").text());
         assertEquals(Msg.get("login.submit"), doc.select("main .apla form button[type=submit]").text());
     }
+    @Test
+    void missingLoginTemplateTests() {
+        new tool.Note() {}.todo("Uzupełnić testy formularza logowania",
+                "Sprawdzić adres i metodę formularza, nazwy pól oraz obecność tokenu CSRF w kontekście webowym.",
+                "Sprawdzić jednoczesne przekazanie parametrów error i logout.");
+    }
+
+    @Test
+    void proponowaneTesty() {
+        new tool.Note() {}.todo("Propozycja dla ThymeleafLoginTest",
+                "Sprawdzić komunikat wyświetlany przy jednoczesnej obecności parametrów error i logout.");
+    }
 }

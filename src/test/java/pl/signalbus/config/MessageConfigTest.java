@@ -28,4 +28,10 @@ class MessageConfigTest implements Note {
         todo("MessageConfig — testy jednostkowe",
                 "Sprawdzić rozwijanie kilku poziomów odwołań między komunikatami i formatowanie parametrów.");
     }
+
+    @Test
+    void proponowaneTesty() {
+        todo("Propozycja dla MessageConfigTest",
+                "Sprawdzić dwukrotne wystąpienie tego samego odwołania w jednym komunikacie.");
+    }
 }

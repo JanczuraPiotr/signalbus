@@ -10,4 +10,10 @@ class UserRoleTest implements Note {
         todo("UserRole — testy jednostkowe",
                 "Sprawdzić zgodność nazw ról z wartościami uprawnień ROLE_ADMIN i ROLE_CONSOLE.");
     }
+
+    @Test
+    void proponowaneTesty() {
+        todo("Propozycja dla UserRoleTest",
+                "Sprawdzić odrzucenie nieznanej nazwy roli przez valueOf.");
+    }
 }

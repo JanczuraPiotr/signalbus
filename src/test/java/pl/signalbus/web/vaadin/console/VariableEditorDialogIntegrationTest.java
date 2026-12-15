@@ -12,4 +12,10 @@ class VariableEditorDialogIntegrationTest implements Note {
         todo("VariableEditorDialog — testy integracyjne",
                 "Zapisać zmienną przez dialog dodawania, zmienić jej typ w edycji i sprawdzić odczyt po odświeżeniu strony.");
     }
+
+    @Test
+    void proponowaneTesty() {
+        todo("Propozycja dla VariableEditorDialogIntegrationTest",
+                "Wyczyścić opis w edytorze i sprawdzić po ponownym odczycie, czy w bazie zapisano null.");
+    }
 }

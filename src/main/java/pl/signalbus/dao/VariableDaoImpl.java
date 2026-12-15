@@ -6,7 +6,7 @@ import org.jooq.DataType;
 import org.jooq.Field;
 import org.jooq.impl.SQLDataType;
 import org.springframework.stereotype.Repository;
-import pl.signalbus.model.VariableRecord;
+import pl.signalbus.model.Variable;
 import pl.signalbus.model.VariableType;
 
 import java.util.List;
@@ -35,12 +35,12 @@ public class VariableDaoImpl implements VariableDao {
         this.dsl = dsl;
     }
 
-    public List<VariableRecord> findByDeviceId(UUID deviceId) {
+    public List<Variable> findByDeviceId(UUID deviceId) {
         return dsl.select(ID, TYPE, NAME, DESCRIPTION, DEVICE_ID)
                   .from(TABLE)
                   .where(DEVICE_ID.eq(deviceId))
                   .orderBy(NAME, ID)
-                  .fetch(record -> new VariableRecord(
+                  .fetch(record -> new Variable(
                                record.get(ID),
                                record.get(TYPE),
                                record.get(NAME),
@@ -50,7 +50,7 @@ public class VariableDaoImpl implements VariableDao {
                        ));
     }
 
-    public VariableRecord insert(UUID deviceId, VariableType type, String name, String description) {
+    public Variable insert(UUID deviceId, VariableType type, String name, String description) {
         if (deviceId == null || !dsl.fetchExists(DeviceDao.TABLE, DeviceDao.ID.eq(deviceId))) {
             throw new IllegalArgumentException("Device not found: " + deviceId);
         }
@@ -63,7 +63,7 @@ public class VariableDaoImpl implements VariableDao {
             throw new IllegalStateException("Variable insert returned no row");
         }
 
-        return new VariableRecord(
+        return new Variable(
                 record.get(ID),
                 record.get(TYPE),
                 record.get(NAME),

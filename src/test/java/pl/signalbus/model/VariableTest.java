@@ -12,4 +12,10 @@ class VariableTest implements Note {
         todo("Variable — testy jednostkowe",
                 "Sprawdzić zachowanie opcjonalnego opisu i równość rekordów różniących się typem lub identyfikatorem urządzenia.");
     }
+
+    @Test
+    void proponowaneTesty() {
+        todo("Propozycja dla VariableTest",
+                "Sprawdzić, czy zmiana wyłącznie typu z _int8_ na _uint8_ wpływa na równość rekordów.");
+    }
 }

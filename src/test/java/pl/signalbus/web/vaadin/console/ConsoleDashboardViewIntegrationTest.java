@@ -12,4 +12,10 @@ class ConsoleDashboardViewIntegrationTest implements Note {
         todo("ConsoleDashboardView — testy integracyjne",
                 "Sprawdzić, czy główna trasa konsoli i alias /panel wyświetlają pulpit w układzie konsoli.");
     }
+
+    @Test
+    void proponowaneTesty() {
+        todo("Propozycja dla ConsoleDashboardViewIntegrationTest",
+                "Odświeżyć pulpit w aktywnej sesji i sprawdzić zachowanie tożsamości konsoli.");
+    }
 }

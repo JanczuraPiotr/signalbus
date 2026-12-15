@@ -12,4 +12,10 @@ class VariableDeletionDialogIntegrationTest implements Note {
         todo("VariableDeletionDialog — testy integracyjne",
                 "Potwierdzić usunięcie zmiennej z widoku urządzenia i sprawdzić, czy pozostałe zmienne urządzenia nadal są zapisane.");
     }
+
+    @Test
+    void proponowaneTesty() {
+        todo("Propozycja dla VariableDeletionDialogIntegrationTest",
+                "Anulować usunięcie zmiennej, przeładować widok i sprawdzić obecność rekordu w bazie i tabeli.");
+    }
 }

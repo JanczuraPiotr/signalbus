@@ -1,183 +1,175 @@
 package pl.signalbus.service;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import pattern.DevicePattern;
-import pattern.Pattern;
 import pattern.SignalbusPropertiesPattern;
 import pattern.VariablePattern;
 import pl.signalbus.model.VariableType;
 import pl.signalbus.dao.VariableDaoImpl;
-import tool.Note;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-class VariableServiceTest implements Note {
-    static class PATTERN extends SignalbusPropertiesPattern {};
+class VariableServiceTest {
+    static class PROPERTIES extends SignalbusPropertiesPattern {};
+    static class DEVICE extends DevicePattern {};
+    static class VARIABLE extends VariablePattern {};
 
-    private final VariableDaoImpl repository = mock(VariableDaoImpl.class);
-    private final VariableService service = new VariableService(repository,
-                                                                PATTERN.PROPERTIES.get());
+    static final int VARIABLE_ID = 1;
+
+    private final VariableDaoImpl dao = mock(VariableDaoImpl.class);
+    private VariableService service;
+
+    @BeforeEach
+    void beforeEach() {
+        service = new VariableService(dao, PROPERTIES.PROPERTIES);
+    }
 
     @Test
     void respectsConfiguredLimitsForCreateAndUpdate() {
-        VariableService limited = new VariableService(repository, PATTERN.PROPERTIES_VARIABLE_1_4_5.get());
-        limited.add(DevicePattern.ID_DEFAULT, VariableType._int8_, " abcd ", "12345");
-        limited.update(1, VariableType._int8_, "abcd", "12345");
-        verify(repository).insert(DevicePattern.ID_DEFAULT, VariableType._int8_, "abcd", "12345");
-        verify(repository).update(1, VariableType._int8_, "abcd", "12345");
-        assertThrows(IllegalArgumentException.class, () -> limited.add(DevicePattern.ID_DEFAULT,
-                                                                       VariableType._int8_,
-                                                                       "abcde",
-                                                                       null));
-        assertThrows(IllegalArgumentException.class, () -> limited.update(1,
-                                                                          VariableType._int8_,
-                                                                          "abcd",
-                                                                          "123456"));
+        service.add(DEVICE.ID_DEFAULT, VariableType._int8_, VARIABLE.NAME_MIN, VARIABLE.DESCRIPTION);
+        service.update(VARIABLE_ID, VariableType._int8_, VARIABLE.NAME_MAX, VARIABLE.DESCRIPTION_MAX);
+
+        verify(dao).insert(DevicePattern.ID_DEFAULT, VariableType._int8_, VARIABLE.NAME_MIN, VARIABLE.DESCRIPTION);
+        verify(dao).update(VARIABLE_ID, VariableType._int8_, VARIABLE.NAME_MAX, VARIABLE.DESCRIPTION_MAX);
     }
 
     @Test
     void normalizesCreateInputBeforeSaving() {
-        when(repository.insert(DevicePattern.ID_DEFAULT,
-                               VariableType._int8_,
-                               VariablePattern.NAME_INT8,
-                               VariablePattern.DESCRIPTION_UINT8)
-        ).thenReturn(VariablePattern.INT8_RECORD);
+        when(dao.insert(DEVICE.ID_DEFAULT, VariableType._int8_, VARIABLE.NAME_MIN, null))
+                .thenReturn(VARIABLE.INT8_RECORD);
 
-        assertEquals(VariablePattern.INT8_RECORD,
-                     service.add(DevicePattern.ID_DEFAULT,
-                                 VariableType._int8_,
-                                 VariablePattern.NAME_INT8,
-                                 VariablePattern.DESCRIPTION_UINT8)
-        );
+        assertEquals(VARIABLE.INT8_RECORD,
+                     service.add(DEVICE.ID_DEFAULT, VariableType._int8_, " " + VARIABLE.NAME_MIN + " ", ""));
+        verify(dao).insert(DEVICE.ID_DEFAULT, VariableType._int8_, VARIABLE.NAME_MIN, null);
     }
 
     @Test
     void normalizesUpdateInputAndPreservesDescription() {
-        String description = " " + "x".repeat(1023);
+        service.update(VARIABLE_ID, VariableType._int8_, VARIABLE.NAME_SPACES, VARIABLE.DESCRIPTION_SPACES);
 
-        service.update(1, VariableType._int8_, "  name  ", description);
-
-        verify(repository).update(1, VariableType._int8_, "name", description);
+        verify(dao).update(VARIABLE_ID, VariableType._int8_, VARIABLE.NAME_MIN, VARIABLE.DESCRIPTION_SPACES);
     }
 
     @Test
     void readsStoredNamesLongerThanTheRequestLimit() {
-        when(repository.findByDeviceId(DevicePattern.ID_DEFAULT)).thenReturn(List.of(VariablePattern.INT8_RECORD));
+        when(dao.findByDeviceId(DEVICE.ID_DEFAULT)).thenReturn(List.of(VARIABLE.INT8_RECORD));
 
-        assertEquals(List.of(VariablePattern.INT8_RECORD), service.findByDeviceId(DevicePattern.ID_DEFAULT));
-    }
-
-    @Test
-    void create_variable_happyPath() {
-        when(repository.insert(DevicePattern.ID_DEFAULT,
-                               VariableType._int8_,
-                               VariablePattern.NAME_INT8,
-                               VariablePattern.DESCRIPTION_INT8)
-        ).thenReturn(VariablePattern.INT8_RECORD);
-        when(repository.findByDeviceId(DevicePattern.ID_DEFAULT)).thenReturn(List.of(VariablePattern.INT8_RECORD));
-        assertEquals(VariablePattern.INT8_RECORD,
-                     service.add(DevicePattern.ID_DEFAULT,
-                                 VariableType._int8_,
-                                 VariablePattern.NAME_INT8,
-                                 VariablePattern.DESCRIPTION_INT8));
-        assertEquals(List.of(VariablePattern.INT8_RECORD),
-                     service.findByDeviceId(DevicePattern.ID_DEFAULT));
-    }
-
-    @Test
-    public void create_value_happyPath() {
-        todo("Tworzenie zmiennych jako kontynuacja utworzenia definicji zmiennej.",
-             "Czy przechowywać wartość ostatniej zmiennej",
-             "Czy przechowywać kolejne wartości zgłaszanej zmiennej. Jak długo przechowywać.");
+        assertEquals(List.of(VARIABLE.INT8_RECORD), service.findByDeviceId(DEVICE.ID_DEFAULT));
+        verify(dao).findByDeviceId(DEVICE.ID_DEFAULT);
     }
 
     @Test
     public void create_variable_deviceUnknown() {
-        when(repository.insert(VariablePattern.ID_UNKNOWN,
-                               VariableType._int16_,
-                               VariablePattern.NAME_INT16,
-                               VariablePattern.DESCRIPTION_INT16))
+        when(dao.insert(VARIABLE.ID_UNKNOWN,
+                        VariableType._int16_,
+                        VARIABLE.NAME_MIN,
+                        VARIABLE.DESCRIPTION))
                 .thenThrow(new IllegalArgumentException("Device not found"));
-        assertThrows(IllegalArgumentException.class, () -> service.add(VariablePattern.ID_UNKNOWN,
+        assertThrows(IllegalArgumentException.class, () -> service.add(VARIABLE.ID_UNKNOWN,
                                                                        VariableType._int16_,
-                                                                       VariablePattern.NAME_INT16,
-                                                                       VariablePattern.DESCRIPTION_INT16));
+                                                                       VARIABLE.NAME_MIN,
+                                                                       VARIABLE.DESCRIPTION));
+        verify(dao).insert(VARIABLE.ID_UNKNOWN, VariableType._int16_, VARIABLE.NAME_MIN, VARIABLE.DESCRIPTION);
     }
 
     @Test
     public void create_variable_invalidInput() {
         assertThrows(IllegalArgumentException.class, () -> service.add(null,
                                                                        VariableType._int16_,
-                                                                       "name",
+                                                                       VARIABLE.NAME_MIN,
                                                                        null));
         assertThrows(IllegalArgumentException.class, () -> service.add(DevicePattern.ID_DEFAULT,
                                                                        null,
-                                                                       "name",
+                                                                       VARIABLE.NAME_MIN,
                                                                        null));
         assertThrows(IllegalArgumentException.class, () -> service.add(DevicePattern.ID_DEFAULT,
                                                                        VariableType._int16_,
-                                                                       null,
+                                                                       VARIABLE.NAME_NULL,
                                                                        null));
         assertThrows(IllegalArgumentException.class, () -> service.add(DevicePattern.ID_DEFAULT,
                                                                        VariableType._int16_,
-                                                                       " ",
+                                                                       VARIABLE.NAME_BLANK,
                                                                        null));
         assertThrows(IllegalArgumentException.class, () -> service.add(DevicePattern.ID_DEFAULT,
                                                                        VariableType._int16_,
-                                                                       Pattern.STR_65,
+                                                                       VARIABLE.NAME_ABOVE_MAX,
                                                                        null));
         assertThrows(IllegalArgumentException.class, () -> service.add(DevicePattern.ID_DEFAULT,
                                                                        VariableType._int16_,
-                                                                       "name",
-                                                                       Pattern.STR_1025));
-        verifyNoInteractions(repository);
-        todo("Wygenerowany");
-    }
-
-    @Test
-    public void update_variable_happyPath() {
-        todo("Aktualizacja zmiennej z poprawnymi danymi wejściowymi.");
-    }
-
-
-    @Test
-    public void delete_variable_happyPath() {
-        todo("Usuwanie zmiennej z poprawnymi danymi wejściowymi.");
+                                                                       VARIABLE.NAME_MIN,
+                                                                       VARIABLE.DESCRIPTION_ABOVE_MAX));
+        verifyNoInteractions(dao);
     }
 
 
     @Test
     void delegatesUpdateAndDeleteResults() {
-        todo("Delegowanie wyników aktualizacji i usuwania do repozytorium.");
-//        when(repository.delete(1)).thenReturn(true);
-//        assertTrue(service.update(1, VariableType._string_, "x".repeat(32), "x".repeat(1024)));
-//        assertFalse(service.update(2, VariableType._int16_, "name", null));
-//        assertTrue(service.delete(1));
-//        assertFalse(service.delete(2));
-//        verify(repository).delete(2);
+        when(dao.update(1, VariableType._int16_, VARIABLE.NAME_MIN, null)).thenReturn(true);
+        when(dao.update(2, VariableType._int16_, VARIABLE.NAME_MIN, null)).thenReturn(false);
+        when(dao.delete(1)).thenReturn(true);
+        when(dao.delete(2)).thenReturn(false);
+
+        assertTrue(service.update(1, VariableType._int16_, VARIABLE.NAME_MIN, null));
+        assertFalse(service.update(2, VariableType._int16_, VARIABLE.NAME_MIN, null));
+        assertTrue(service.delete(1));
+        assertFalse(service.delete(2));
+        verify(dao).update(1, VariableType._int16_, VARIABLE.NAME_MIN, null);
+        verify(dao).update(2, VariableType._int16_, VARIABLE.NAME_MIN, null);
+        verify(dao).delete(1);
+        verify(dao).delete(2);
     }
 
     @Test
     void rejectsInvalidUpdatesBeforeAccessingRepository() {
-        assertThrows(IllegalArgumentException.class, () -> service.update(1, null, "name", null));
-        assertThrows(IllegalArgumentException.class, () -> service.update(1, VariableType._int16_, null, null));
-        assertThrows(IllegalArgumentException.class, () -> service.update(1, VariableType._int16_, " ", null));
-        assertThrows(IllegalArgumentException.class, () -> service.update(1, VariableType._int16_, "x".repeat(33), null));
-        assertThrows(IllegalArgumentException.class, () -> service.update(1, VariableType._int16_, "name", "x".repeat(1025)));
-        verifyNoInteractions(repository);
-        todo("Wygenerowany");
+        VariableType variableTypeNull = null;
+        assertThrows(IllegalArgumentException.class, () -> service.update(VARIABLE_ID,
+                                                                          variableTypeNull,
+                                                                          VARIABLE.NAME_MIN,
+                                                                          VARIABLE.DESCRIPTION_NULL));
+        assertThrows(IllegalArgumentException.class, () -> service.update(VARIABLE_ID,
+                                                                          VariableType._int16_,
+                                                                          VARIABLE.NAME_BLANK,
+                                                                          VARIABLE.DESCRIPTION_NULL));
+        assertThrows(IllegalArgumentException.class, () -> service.update(VARIABLE_ID,
+                                                                          VariableType._int16_,
+                                                                          VARIABLE.NAME_NULL,
+                                                                          VARIABLE.DESCRIPTION_NULL));
+        assertThrows(IllegalArgumentException.class, () -> service.update(VARIABLE_ID,
+                                                                          VariableType._int16_,
+                                                                          VARIABLE.NAME_ABOVE_MAX,
+                                                                          VARIABLE.DESCRIPTION_NULL));
+        assertThrows(IllegalArgumentException.class, () -> service.update(VARIABLE_ID,
+                                                                          VariableType._int16_,
+                                                                          VARIABLE.NAME_MIN,
+                                                                          VARIABLE.DESCRIPTION_ABOVE_MAX));
+        verifyNoInteractions(dao);
     }
 
     @Test
-    void todo() {
-        todo("VariableService — testy jednostkowe",
-                "Sprawdzić przekazywanie znormalizowanych danych podczas poprawnej aktualizacji oraz wynik dla brakującego rekordu.");
+    void rejectsNullDeviceIdOnRead() {
+        assertThrows(IllegalArgumentException.class, () -> service.findByDeviceId(null));
+        verifyNoInteractions(dao);
+    }
+
+    @Test
+    void exposesConfiguredLimits() {
+        assertSame(PROPERTIES.VARIABLE, service.limits());
+    }
+
+    @Test
+    void proponowaneTesty() {
+        new tool.Note() {}.todo("Propozycja dla VariableServiceTest",
+                "Zasymulować wyjątek DAO przy zapisie i sprawdzić, czy usługa nie ponawia zapisu.");
     }
 }

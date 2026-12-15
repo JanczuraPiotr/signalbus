@@ -12,4 +12,10 @@ class ConsoleContainerViewIntegrationTest implements Note {
         todo("ConsoleContainerView — testy integracyjne",
                 "Przejść między trasami konsoli w sesji użytkownika i sprawdzić stan nawigacji i menu po każdej zmianie.");
     }
+
+    @Test
+    void proponowaneTesty() {
+        todo("Propozycja dla ConsoleContainerViewIntegrationTest",
+                "Przejść z pulpitu do ustawień i z powrotem, sprawdzając brak duplikatów menu.");
+    }
 }

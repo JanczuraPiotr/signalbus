@@ -13,4 +13,10 @@ class VariableTypeIntegrationTest implements Note {
         todo("VariableType — testy integracyjne",
                 "Sprawdzić zapis i odczyt każdego typu przez mapowanie jOOQ po migracji schematu PostgreSQL.");
     }
+
+    @Test
+    void proponowaneTesty() {
+        todo("Propozycja dla VariableTypeIntegrationTest",
+                "Odczytać jednocześnie dwie zmienne typu _int32_ i _uint32_ i sprawdzić rozróżnienie typów.");
+    }
 }

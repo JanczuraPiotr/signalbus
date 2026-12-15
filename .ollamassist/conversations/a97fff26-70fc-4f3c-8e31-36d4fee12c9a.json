@@ -2,7 +2,7 @@
   "id" : "a97fff26-70fc-4f3c-8e31-36d4fee12c9a",
   "title" : "Widok na ściezce uirl ... /app/console/device wyświetla list...",
   "createdAt" : 1795786486158,
-  "updatedAt" : 1796294778108,
+  "updatedAt" : 1797008225394,
   "messages" : [ {
     "role" : "USER",
     "content" : "Widok na ściezce uirl ... /app/console/device wyświetla listę  urządzeń i ich zmiennych jako tabelę urządzeń a jego zmienne są wyświetlone w postaci tabeli umieszczonej w wierszu .\nPrzerób aby widokiek była lista gdzie w głównej gałęzi będą urządzenie a po kliknięciui rozwinie się do zmiennych",
@@ -95,5 +95,17 @@
     "role" : "USER",
     "content" : "Przerwałęś poprzednie zadanie - dokończ generowanie odpowiedzi",
     "timestamp" : 1796294778108
+  }, {
+    "role" : "USER",
+    "content" : "czy taka struktura dao gdzie rekord interface i impl do danych są w jednym katalogu to dobry wzorzezc:\n-rw-rw-r-- 1 piotr piotr   81 12-09 10:17 ConsoleDaoImpl.java\n-rw-rw-r-- 1 piotr piotr  511 12-09 10:20 ConsoleDao.java\n-rw-rw-r-- 1 piotr piotr  182 12-10 15:19 ConsoleRecord.java\n-rw-rw-r-- 1 piotr piotr 1767 12-10 15:19 DeviceDaoImpl.java\n-rw-rw-r-- 1 piotr piotr  832 12-10 11:40 DeviceDao.java\n-rw-rw-r-- 1 piotr piotr  224 12-10 15:19 DeviceRecord.java\n-rw-rw-r-- 1 piotr piotr 3871 12-10 15:19 MagistralaDaoImpl.java\n-rw-rw-r-- 1 piotr piotr  554 12-09 09:55 MagistralaDao.java\n-rw-rw-r-- 1 piotr piotr  178 12-10 15:19 MagistralaRecord.java\n-rw-rw-r-- 1 piotr piotr 3265 12-10 15:19 VariableDaoImpl.java\n-rw-rw-r-- 1 piotr piotr  641 12-09 11:46 VariableDao.java\n-rw-rw-r-- 1 piotr piotr  293 12-10 15:19 VariableRecord.java",
+    "timestamp" : 1796975170348
+  }, {
+    "role" : "USER",
+    "content" : "czy taka struktura dao gdzie rekord interface i impl do danych są w jednym katalogu to dobry wzorzezc:\n-rw-rw-r-- 1 piotr piotr   81 12-09 10:17 ConsoleDaoImpl.java\n-rw-rw-r-- 1 piotr piotr  511 12-09 10:20 ConsoleDao.java\n-rw-rw-r-- 1 piotr piotr  182 12-10 15:19 ConsoleRecord.java\n-rw-rw-r-- 1 piotr piotr 1767 12-10 15:19 DeviceDaoImpl.java\n-rw-rw-r-- 1 piotr piotr  832 12-10 11:40 DeviceDao.java\n-rw-rw-r-- 1 piotr piotr  224 12-10 15:19 DeviceRecord.java\n-rw-rw-r-- 1 piotr piotr 3871 12-10 15:19 MagistralaDaoImpl.java\n-rw-rw-r-- 1 piotr piotr  554 12-09 09:55 MagistralaDao.java\n-rw-rw-r-- 1 piotr piotr  178 12-10 15:19 MagistralaRecord.java\n-rw-rw-r-- 1 piotr piotr 3265 12-10 15:19 VariableDaoImpl.java\n-rw-rw-r-- 1 piotr piotr  641 12-09 11:46 VariableDao.java\n-rw-rw-r-- 1 piotr piotr  293 12-10 15:19 VariableRecord.java",
+    "timestamp" : 1796975367262
+  }, {
+    "role" : "USER",
+    "content" : "czy taka struktura dao gdzie rekord interface i impl do danych są w jednym katalogu to dobry wzorzezc:\n-rw-rw-r-- 1 piotr piotr   81 12-09 10:17 ConsoleDaoImpl.java\n-rw-rw-r-- 1 piotr piotr  511 12-09 10:20 ConsoleDao.java\n-rw-rw-r-- 1 piotr piotr  182 12-10 15:19 ConsoleRecord.java\n-rw-rw-r-- 1 piotr piotr 1767 12-10 15:19 DeviceDaoImpl.java\n-rw-rw-r-- 1 piotr piotr  832 12-10 11:40 DeviceDao.java\n-rw-rw-r-- 1 piotr piotr  224 12-10 15:19 DeviceRecord.java\n-rw-rw-r-- 1 piotr piotr 3871 12-10 15:19 MagistralaDaoImpl.java\n-rw-rw-r-- 1 piotr piotr  554 12-09 09:55 MagistralaDao.java\n-rw-rw-r-- 1 piotr piotr  178 12-10 15:19 MagistralaRecord.java\n-rw-rw-r-- 1 piotr piotr 3265 12-10 15:19 VariableDaoImpl.java\n-rw-rw-r-- 1 piotr piotr  641 12-09 11:46 VariableDao.java\n-rw-rw-r-- 1 piotr piotr  293 12-10 15:19 VariableRecord.java",
+    "timestamp" : 1797008225394
   } ]
 }

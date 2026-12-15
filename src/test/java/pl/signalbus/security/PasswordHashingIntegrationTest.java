@@ -12,4 +12,10 @@ class PasswordHashingIntegrationTest implements Note {
         todo("PasswordHashing — testy integracyjne",
                 "Utworzyć konsolę przez formularz i sprawdzić, czy enkoder używany przez konfigurację logowania weryfikuje zapisany skrót.");
     }
+
+    @Test
+    void proponowaneTesty() {
+        todo("Propozycja dla PasswordHashingIntegrationTest",
+                "Utworzyć dwie konsole z tym samym hasłem i sprawdzić, czy zapisane skróty są różne.");
+    }
 }

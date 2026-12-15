@@ -12,4 +12,10 @@ class UserRoleIntegrationTest implements Note {
         todo("UserRole — testy integracyjne",
                 "Sprawdzić, czy uprawnienia przypisane podczas logowania odpowiadają rolom wymaganym przez trasy Vaadin.");
     }
+
+    @Test
+    void proponowaneTesty() {
+        todo("Propozycja dla UserRoleIntegrationTest",
+                "Po wylogowaniu administratora zalogować użytkownika konsoli i sprawdzić brak uprawnień administratora.");
+    }
 }

@@ -86,4 +86,10 @@ class AdminPanelViewTest implements Note {
         todo("AdminPanelView — testy jednostkowe",
                 "Sprawdzić tytuł strony i cel nawigacji przycisku powrotu.");
     }
+
+    @Test
+    void proponowaneTesty() {
+        todo("Propozycja dla AdminPanelViewTest",
+                "Utworzyć dwa panele i sprawdzić, czy każdy ma własne przyciski i niezależną obsługę kliknięć.");
+    }
 }

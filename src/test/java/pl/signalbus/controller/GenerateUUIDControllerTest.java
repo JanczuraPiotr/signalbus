@@ -40,4 +40,10 @@ class GenerateUUIDControllerTest implements Note {
         todo("GenerateUUIDController — testy jednostkowe",
                 "Sprawdzić przekazanie wyniku usługi bez modyfikacji i jednokrotne wywołanie usługi na żądanie.");
     }
+
+    @Test
+    void proponowaneTesty() {
+        todo("Propozycja dla GenerateUUIDControllerTest",
+                "Zwrócić z atrapy usługi dwa różne UUID i sprawdzić kolejność odpowiedzi kontrolera.");
+    }
 }

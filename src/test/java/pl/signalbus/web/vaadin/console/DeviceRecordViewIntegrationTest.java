@@ -12,4 +12,10 @@ class DeviceRecordViewIntegrationTest implements Note {
         todo("DeviceView — testy integracyjne",
                 "Dodać urządzenie ze zmienną, przeładować widok i sprawdzić trwałość oraz przypisanie zmiennej do właściwej gałęzi.");
     }
+
+    @Test
+    void proponowaneTesty() {
+        todo("Propozycja dla DeviceRecordViewIntegrationTest",
+                "Przełączyć urządzenie po dodaniu zmiennej i sprawdzić, czy lista pokazuje tylko zmienne wybranego urządzenia.");
+    }
 }

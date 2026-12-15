@@ -12,4 +12,10 @@ class VariableFormIntegrationTest implements Note {
         todo("VariableForm — testy integracyjne",
                 "Sprawdzić, czy limity z konfiguracji Springa dochodzą przez widok i dialog do pól formularza.");
     }
+
+    @Test
+    void proponowaneTesty() {
+        todo("Propozycja dla VariableFormIntegrationTest",
+                "Zmienić język sesji i sprawdzić tłumaczenie błędu wymaganego pola nazwy.");
+    }
 }

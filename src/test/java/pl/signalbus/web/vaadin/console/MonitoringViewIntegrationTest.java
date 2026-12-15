@@ -12,4 +12,10 @@ class MonitoringViewIntegrationTest implements Note {
         todo("MonitoringView — testy integracyjne",
                 "Sprawdzić dostęp do trasy monitoringu dla zalogowanej konsoli i wyświetlenie jej menu w układzie.");
     }
+
+    @Test
+    void proponowaneTesty() {
+        todo("Propozycja dla MonitoringViewIntegrationTest",
+                "Odświeżyć trasę monitoringu i sprawdzić, czy kontener nadal pokazuje tylko jedno menu monitoringu.");
+    }
 }

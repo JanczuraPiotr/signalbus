@@ -4,6 +4,19 @@ import java.time.Instant;
 import java.util.UUID;
 
 public class Pattern {
+    // Napisy są wiele krótsze niż dopuszczalne na produkcji. Należy pamiętać, żeby ustawić ich wartości, tak aby
+    // operacje na ich limitach nie zawracały wartości prowadzących do błędów.
+    public static final int DEVICE_NAME_LENGTH_MIN = 2;
+    public static final int DEVICE_NAME_LENGTH_MAX = 5;
+    public static final int DEVICE_DESCRIPTION_LENGTH_MAX = 5;
+
+    public static final int MAGISTRALA_NAME_LENGTH_MIN = 2;
+    public static final int MAGISTRALA_NAME_LENGTH_MAX = 5;
+    public static final int MAGISTRALA_DESCRIPTION_LENGTH_MAX = 5;
+
+    public static final int VARIABLE_NAME_LENGTH_MIN = 2;
+    public static final int VARIABLE_NAME_LENGTH_MAX = 5;
+    public static final int VARIABLE_DESCRIPTION_LENGTH_MAX = 5;
 
     public static final UUID ID_UNKNOWN = UUID.fromString("d14764e1-00dc-43a8-93a4-6ac26c5e1c0b");
     public static final UUID ID_DEFAULT = UUID.fromString("e5baac42-75a0-4b70-875b-86a09a1597c4");

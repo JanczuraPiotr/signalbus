@@ -63,4 +63,10 @@ class ConsoleDashboardViewTest implements Note {
         todo("ConsoleDashboardView — testy jednostkowe",
                 "Sprawdzić tytuł strony i zawartość menu pulpitu.");
     }
+
+    @Test
+    void proponowaneTesty() {
+        todo("Propozycja dla ConsoleDashboardViewTest",
+                "Sprawdzić, czy dwukrotne utworzenie menu pulpitu nie przenosi elementów z pierwszego menu.");
+    }
 }

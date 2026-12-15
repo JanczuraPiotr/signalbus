@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import pl.signalbus.config.Msg;
-import pl.signalbus.model.MagistralaRecord;
+import pl.signalbus.model.Magistrala;
 import pl.signalbus.model.MagistralaVariable;
 import pl.signalbus.dao.MagistralaDaoImpl;
 import tool.Note;
@@ -92,7 +92,7 @@ class MagistralaViewTest implements Note {
 
     @Test
     void editAndDeleteUseConsoleId() {
-        MagistralaRecord item = new MagistralaRecord(42L, "stara", null, consoleId);
+        Magistrala item = new Magistrala(42L, "stara", null, consoleId);
         AtomicInteger refreshes = new AtomicInteger();
         when(magistrale.update(consoleId, 42L, "nowa", null)).thenReturn(true);
         when(magistrale.delete(consoleId, 42L)).thenReturn(true);
@@ -119,7 +119,7 @@ class MagistralaViewTest implements Note {
         when(magistrale.findAvailableVariables(consoleId)).thenReturn(List.of(variable));
         when(magistrale.connectVariable(consoleId, 42L, 7L, MagistralaDaoImpl.Direction.input)).thenReturn(true);
         AtomicInteger refreshes = new AtomicInteger();
-        var dialog = new MagistralaVariableDialog(consoleId, new MagistralaRecord(42L, "bus", null, consoleId), magistrale, refreshes::incrementAndGet);
+        var dialog = new MagistralaVariableDialog(consoleId, new Magistrala(42L, "bus", null, consoleId), magistrale, refreshes::incrementAndGet);
         dialog.open();
         var fields = ComponentUtil.streamDescendants(dialog).filter(ComboBox.class::isInstance).map(ComboBox.class::cast).toList();
         Button save = _get(Button.class, spec -> spec.withPredicate(button -> button.getText().equals(Msg.get("action.save"))));
@@ -139,7 +139,7 @@ class MagistralaViewTest implements Note {
         var variable = new MagistralaVariable(7L, "temperatura", "czujnik", UUID.randomUUID());
         when(magistrale.findAvailableVariables(consoleId)).thenReturn(List.of(variable), List.of());
         AtomicInteger refreshes = new AtomicInteger();
-        var dialog = new MagistralaVariableDialog(consoleId, new MagistralaRecord(42L, "bus", null, consoleId), magistrale, refreshes::incrementAndGet);
+        var dialog = new MagistralaVariableDialog(consoleId, new Magistrala(42L, "bus", null, consoleId), magistrale, refreshes::incrementAndGet);
         dialog.open();
         var fields = ComponentUtil.streamDescendants(dialog).filter(ComboBox.class::isInstance).map(ComboBox.class::cast).toList();
         fields.get(0).setValue(variable);
@@ -150,5 +150,11 @@ class MagistralaViewTest implements Note {
         assertEquals(1, refreshes.get());
         verify(magistrale, times(2)).findAvailableVariables(consoleId);
         todo("AI");
+    }
+
+    @Test
+    void proponowaneTesty() {
+        todo("Propozycja dla MagistralaViewTest",
+                "Usunąć ostatnią magistralę i sprawdzić wyczyszczenie listy powiązanych zmiennych.");
     }
 }

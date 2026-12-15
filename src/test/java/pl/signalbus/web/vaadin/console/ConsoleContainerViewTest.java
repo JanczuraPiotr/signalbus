@@ -84,4 +84,10 @@ public class ConsoleContainerViewTest implements Note {
         todo("ConsoleContainerView — testy jednostkowe",
                 "Sprawdzić podmianę menu po zmianie widoku oraz usunięcie poprzedniego menu.");
     }
+
+    @Test
+    void proponowaneTesty() {
+        todo("Propozycja dla ConsoleContainerViewTest",
+                "Dwukrotnie podmienić zawartość kontenera i sprawdzić odłączenie poprzedniego widoku.");
+    }
 }

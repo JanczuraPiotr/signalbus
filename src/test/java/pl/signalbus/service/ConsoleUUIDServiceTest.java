@@ -10,4 +10,10 @@ class ConsoleUUIDServiceTest implements Note {
         todo("ConsoleUUIDService — testy jednostkowe",
                 "Opisać kontrakt usługi i sprawdzić format zwracanego UUID dla każdej implementacji.");
     }
+
+    @Test
+    void proponowaneTesty() {
+        todo("Propozycja dla ConsoleUUIDServiceTest",
+                "Sprawdzić, czy usługa nigdy nie zwraca zerowego UUID.");
+    }
 }

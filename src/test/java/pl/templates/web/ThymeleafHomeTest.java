@@ -67,4 +67,15 @@ public class ThymeleafHomeTest extends ThymeleafTestBase {
         assertEquals("", doc.select("footer").text());
     }
 
+    @Test
+    void missingHomeTemplateTests() {
+        new tool.Note() {}.todo("Uzupełnić testy strony głównej",
+                "Sprawdzić ukrycie odnośnika administracyjnego, gdy tryb developerski jest wyłączony.");
+    }
+
+    @Test
+    void proponowaneTesty() {
+        new tool.Note() {}.todo("Propozycja dla ThymeleafHomeTest",
+                "Wyrenderować stronę w dwóch językach i sprawdzić tłumaczenie tytułu oraz odnośnika kreatora.");
+    }
 }

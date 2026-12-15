@@ -66,6 +66,14 @@ public class DeviceDTOVaadinValidator implements ConstraintValidator<DeviceDTOVa
             valid = false;
         }
 
+        if (request.consoleId() == null) {
+            context.buildConstraintViolationWithTemplate(Msg.get("device.e.console.none"))
+                   .addPropertyNode("consoleId")
+                   .addConstraintViolation()
+            ;
+            valid = false;
+        }
+
         return valid;
     }
 }

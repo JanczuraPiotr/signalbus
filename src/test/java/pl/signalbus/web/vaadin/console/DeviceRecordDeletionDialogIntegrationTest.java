@@ -12,4 +12,10 @@ class DeviceRecordDeletionDialogIntegrationTest implements Note {
         todo("DeviceDeletionDialog — testy integracyjne",
                 "Usunąć urządzenie z poziomu konsoli i porównać stan drzewa ze stanem bazy po ponownym wejściu na widok.");
     }
+
+    @Test
+    void proponowaneTesty() {
+        todo("Propozycja dla DeviceRecordDeletionDialogIntegrationTest",
+                "Usunąć urządzenie bez zmiennych i sprawdzić, czy urządzenie o tej samej nazwie w drugiej konsoli nadal istnieje.");
+    }
 }

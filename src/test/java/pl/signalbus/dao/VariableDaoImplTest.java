@@ -10,7 +10,7 @@ import org.springframework.context.annotation.Import;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import tool.Note;
-import tool.PostgresTestDatabase;
+import tool.DBMock;
 import tool.TestClock;
 import tool.TestClockConfig;
 
@@ -20,7 +20,7 @@ import tool.TestClockConfig;
 class VariableDaoImplTest implements Note {
 
     @ServiceConnection
-    static PostgreSQLContainer postgres = PostgresTestDatabase.CONTAINER;
+    static PostgreSQLContainer db = DBMock.DB;
 
     @Autowired
     private DSLContext dsl;
@@ -34,7 +34,7 @@ class VariableDaoImplTest implements Note {
     @BeforeEach
     void setUp() {
         testClock.reset();
-        PostgresTestDatabase.resetDatabase(dsl);
+        DBMock.resetDatabasePublic(dsl);
     }
 
     @Test
@@ -56,5 +56,11 @@ class VariableDaoImplTest implements Note {
     void todo() {
         todo("VariableRepository — testy integracyjne",
                 "Sprawdzić zachowanie klucza obcego po usunięciu urządzenia oraz pusty wynik dla urządzenia bez zmiennych.");
+    }
+
+    @Test
+    void proponowaneTesty() {
+        todo("Propozycja dla VariableDaoImplTest",
+                "Przy próbie aktualizacji zmiennej z innym deviceId sprawdzić, czy pierwotny rekord pozostaje bez zmian.");
     }
 }

@@ -8,11 +8,13 @@ import java.util.UUID;
 
 public class DevicePattern extends Pattern {
 
-    public static final int NAME_LENGTH_MIN = 3;
-    public static final int NAME_LENGTH_MAX = 5;
+    public static final int NAME_LENGTH_MIN = DEVICE_NAME_LENGTH_MIN;
+    public static final int NAME_LENGTH_MAX = DEVICE_NAME_LENGTH_MAX;
     public static final int NAME_LENGTH_BELOW_MIN = NAME_LENGTH_MIN - 1;
     public static final int NAME_LENGTH_ABOVE_MAX = NAME_LENGTH_MAX + 1;
-    public static final int DESCRIPTION_LENGTH_MAX = 10;
+
+    public static final int DESCRIPTION_LENGTH = 3;
+    public static final int DESCRIPTION_LENGTH_MAX = DEVICE_DESCRIPTION_LENGTH_MAX;
     public static final int DESCRIPTION_LENGTH_BELOW_MAX = DESCRIPTION_LENGTH_MAX - 1;
     public static final int DESCRIPTION_LENGTH_ABOVE_MAX = DESCRIPTION_LENGTH_MAX + 1;
 
@@ -25,7 +27,7 @@ public class DevicePattern extends Pattern {
 
     public static final String DESCRIPTION_NULL = null;
     public static final String DESCRIPTION_BLANK = " ".repeat(DESCRIPTION_LENGTH_BELOW_MAX);
-    public static final String DESCRIPTION = "x".repeat(DESCRIPTION_LENGTH_BELOW_MAX);
+    public static final String DESCRIPTION = "x".repeat(DESCRIPTION_LENGTH);
     public static final String DESCRIPTION_MAX = "x".repeat(DESCRIPTION_LENGTH_MAX);
     public static final String DESCRIPTION_ABOVE_MAX = "x".repeat(DESCRIPTION_LENGTH_ABOVE_MAX);
 

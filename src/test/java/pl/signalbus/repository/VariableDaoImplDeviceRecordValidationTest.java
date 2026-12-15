@@ -49,4 +49,10 @@ class VariableDaoImplDeviceRecordValidationTest implements Note {
         todo("VariableRepository — testy jednostkowe",
                 "Sprawdzić mapowanie wiersza z opcjonalnym opisem oraz wynik aktualizacji i usuwania przy braku pasującego identyfikatora.");
     }
+
+    @Test
+    void proponowaneTesty() {
+        todo("Propozycja dla VariableDaoImplDeviceRecordValidationTest",
+                "Po odrzuceniu nieznanego urządzenia ponowić operację dla istniejącego urządzenia i sprawdzić zapis.");
+    }
 }

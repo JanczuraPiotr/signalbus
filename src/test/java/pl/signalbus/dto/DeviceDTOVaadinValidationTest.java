@@ -11,6 +11,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import pattern.DevicePattern;
 import pl.signalbus.validator.DeviceDTOVaadinValidator;
 import tool.MsgMock;
+import tool.Note;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -18,7 +19,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-class DeviceDTOVaadinValidatorTest implements MsgMock {
+class DeviceDTOVaadinValidatorTest implements MsgMock, Note {
 
     private DeviceDTOVaadinValidator validator;
 
@@ -203,5 +204,18 @@ class DeviceDTOVaadinValidatorTest implements MsgMock {
 
         verify(context).buildConstraintViolationWithTemplate("device.e.description");
         verify(violationBuilder).addPropertyNode("description");
+    }
+
+    @Test
+    void todo() {
+        todo("DeviceDTOVaadinValidator — brakujące przypadki",
+                "Sprawdzić wymagany consoleId: poprawny identyfikator oraz null z błędem przypisanym do pola consoleId.",
+                "Zweryfikować łączne błędy identyfikatora, nazwy i opisu; obecne przypadki przekazują null także dla poprawnych danych.");
+    }
+
+    @Test
+    void proponowaneTesty() {
+        todo("Propozycja dla DeviceDTOVaadinValidationTest",
+                "Sprawdzić nazwę urządzenia złożoną z tabulatorów i znaków nowej linii oraz przypisanie błędu do name.");
     }
 }

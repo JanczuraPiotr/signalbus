@@ -90,4 +90,10 @@ class HttpErrorHandlingTests {
                .andExpect(view().name("error/500"));
     }
 
+    @Test
+    void missingErrorHandlingTests() {
+        new tool.Note() {}.todo("Uzupełnić testy obsługi błędów HTTP",
+                "Sprawdzić odpowiedź dla nieobsługiwanego kodu błędu oraz żądania bez kodu błędu.",
+                "Sprawdzić odpowiedź dla żądań akceptujących JSON i dla niezalogowanego użytkownika.");
+    }
 }

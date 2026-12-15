@@ -12,4 +12,10 @@ class MessageConfigIntegrationTest implements Note {
         todo("MessageConfig — testy integracyjne",
                 "Sprawdzić w kontekście Springa wspólne rozwiązywanie komunikatów przez MessageSource i szablony Thymeleaf.");
     }
+
+    @Test
+    void proponowaneTesty() {
+        todo("Propozycja dla MessageConfigIntegrationTest",
+                "Rozwiązać ten sam komunikat dla dwóch języków po kolei i sprawdzić, czy drugi wynik używa właściwego języka.");
+    }
 }

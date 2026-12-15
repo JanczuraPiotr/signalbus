@@ -12,4 +12,10 @@ class GenerateUUIDControllerIntegrationTest implements Note {
         todo("GenerateUUIDController — testy integracyjne",
                 "Wywołać /api/v1/console/generate-uuid przez HTTP i sprawdzić status oraz parsowanie treści jako UUID.");
     }
+
+    @Test
+    void proponowaneTesty() {
+        todo("Propozycja dla GenerateUUIDControllerIntegrationTest",
+                "Wysłać dwa żądania w tej samej sesji i sprawdzić, czy zwracają różne UUID.");
+    }
 }

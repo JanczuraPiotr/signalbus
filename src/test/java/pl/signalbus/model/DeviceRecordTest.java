@@ -12,4 +12,10 @@ class DeviceRecordTest implements Note {
         todo("Device — testy jednostkowe",
                 "Sprawdzić dostęp do pól, opcjonalny opis oraz równość i hashCode rekordów o różnych identyfikatorach i konsolach.");
     }
+
+    @Test
+    void proponowaneTesty() {
+        todo("Propozycja dla DeviceRecordTest",
+                "Porównać urządzenia różniące się wyłącznie czasem usedAt i sprawdzić, czy zbiór zachowuje oba rekordy.");
+    }
 }

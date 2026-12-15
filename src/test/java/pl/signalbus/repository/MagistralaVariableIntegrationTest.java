@@ -68,4 +68,10 @@ class MagistralaVariableIntegrationTest implements Note {
                 "Sprawdzić mapowanie i sortowanie wielu zmiennych, izolację konsol i ponowną próbę przypisania do innej magistrali.",
                 "Sprawdzić jednoczesne próby przypisania tej samej zmiennej oraz usuwanie powiązań przy usuwaniu zmiennej lub magistrali.");
     }
+
+    @Test
+    void proponowaneTesty() {
+        todo("Propozycja dla MagistralaVariableIntegrationTest",
+                "Odłączyć zmienną od magistrali i sprawdzić, czy ponownie pojawia się na liście wolnych zmiennych dokładnie raz.");
+    }
 }

@@ -10,4 +10,10 @@ class PasswordHashingTest implements Note {
         todo("PasswordHashing — testy jednostkowe",
                 "Sprawdzić dopasowanie hasła, odrzucenie innego hasła i różne skróty przy ponownym kodowaniu tego samego hasła.");
     }
+
+    @Test
+    void proponowaneTesty() {
+        todo("Propozycja dla PasswordHashingTest",
+                "Sprawdzić, czy hasło zawierające polskie znaki i końcową spację pasuje tylko w pełnej postaci.");
+    }
 }

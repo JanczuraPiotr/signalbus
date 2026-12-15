@@ -12,4 +12,10 @@ class AdminPanelViewIntegrationTest implements Note {
         todo("AdminPanelView — testy integracyjne",
                 "Sprawdzić wejście uprawnionego administratora do panelu i przekierowanie po wylogowaniu.");
     }
+
+    @Test
+    void proponowaneTesty() {
+        todo("Propozycja dla AdminPanelViewIntegrationTest",
+                "Po wylogowaniu z panelu odświeżyć jego adres i sprawdzić przekierowanie do logowania.");
+    }
 }

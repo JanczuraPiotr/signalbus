@@ -12,6 +12,7 @@ import pattern.VariablePattern;
 import pl.signalbus.model.VariableType;
 import pl.signalbus.validator.VariableDTOVaadinValidator;
 import tool.MsgMock;
+import tool.Note;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -22,7 +23,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
-class VariableDTOVaadinValidatorTest implements MsgMock {
+class VariableDTOVaadinValidatorTest implements MsgMock, Note {
 
     private VariableDTOVaadinValidator validator;
 
@@ -209,5 +210,18 @@ class VariableDTOVaadinValidatorTest implements MsgMock {
 
         verify(context).buildConstraintViolationWithTemplate("variable.e.description");
         verify(violationBuilder).addPropertyNode("description");
+    }
+
+    @Test
+    void todo() {
+        todo("VariableDTOVaadinValidator — brakujące przypadki",
+                "Sprawdzić wymagany deviceId: poprawny identyfikator oraz null z błędem przypisanym do pola deviceId.",
+                "Zweryfikować łączne błędy identyfikatora, nazwy i opisu; obecne przypadki przekazują null także dla poprawnych danych.");
+    }
+
+    @Test
+    void proponowaneTesty() {
+        todo("Propozycja dla VariableDTOVaadinValidatorTest",
+                "Sprawdzić, czy nazwa zmiennej złożona ze spacji i tabulatorów daje tylko jeden błąd pola name.");
     }
 }

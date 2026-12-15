@@ -65,4 +65,10 @@ class HomeControllerTest implements Note {
         todo("HomeController — testy jednostkowe",
                 "Sprawdzić model logowania bez zapisanej trasy i dla zapisanej trasy konsoli.");
     }
+
+    @Test
+    void proponowaneTesty() {
+        todo("Propozycja dla HomeControllerTest",
+                "Sprawdzić widoczność odnośnika administratora przy kilku aktywnych profilach, gdy dev jest ostatni.");
+    }
 }

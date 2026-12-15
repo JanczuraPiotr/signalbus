@@ -10,4 +10,10 @@ class DeviceRecordDeletionDialogTest implements Note {
         todo("DeviceDeletionDialog — testy jednostkowe",
                 "Sprawdzić anulowanie oraz wywołanie odświeżenia po potwierdzonym usunięciu.");
     }
+
+    @Test
+    void proponowaneTesty() {
+        todo("Propozycja dla DeviceRecordDeletionDialogTest",
+                "Sprawdzić, czy zamknięcie dialogu klawiszem Escape nie wywołuje usuwania.");
+    }
 }

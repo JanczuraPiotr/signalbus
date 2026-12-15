@@ -53,4 +53,10 @@ public class SettingsViewTest implements Note {
         todo("SettingsView — testy jednostkowe",
                 "Sprawdzić tytuł i pozycje menu ustawień przekazywane do kontenera.");
     }
+
+    @Test
+    void proponowaneTesty() {
+        todo("Propozycja dla SettingsViewTest",
+                "Sprawdzić, czy dwie instancje ustawień mogą jednocześnie wyświetlać swoje menu.");
+    }
 }

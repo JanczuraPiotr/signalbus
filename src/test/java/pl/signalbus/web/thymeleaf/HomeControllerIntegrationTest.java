@@ -12,4 +12,10 @@ class HomeControllerIntegrationTest implements Note {
         todo("HomeController — testy integracyjne",
                 "Przejść przez przekierowanie do logowania z chronionej trasy i sprawdzić treść formularza dla konsoli i administratora.");
     }
+
+    @Test
+    void proponowaneTesty() {
+        todo("Propozycja dla HomeControllerIntegrationTest",
+                "Po zalogowaniu i wylogowaniu otworzyć stronę główną i sprawdzić brak danych poprzedniej sesji.");
+    }
 }

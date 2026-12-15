@@ -10,4 +10,10 @@ class MsgTest implements Note {
         todo("Msg — testy jednostkowe",
                 "Sprawdzić formatowanie argumentów, zwracanie klucza przy braku tłumaczenia i odczyt zasobu UTF-8.");
     }
+
+    @Test
+    void proponowaneTesty() {
+        todo("Propozycja dla MsgTest",
+                "Sprawdzić podstawienie argumentów dla wzorca z odwróconą kolejnością indeksów.");
+    }
 }
