@@ -12,7 +12,7 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 @Constraint(validatedBy = VariableDTOVaadinValidator.class)
 public @interface VariableDTOVaadinValid {
-    String message() default "Nieprawidłowe dane urządzenia";
+    String message() default "Nieprawidłowe dane definicji zmiennej";
     Class<?>[] groups() default {};
     Class<? extends Payload>[] payload() default {};
 }
