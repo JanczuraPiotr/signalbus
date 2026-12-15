@@ -19,4 +19,10 @@ public interface DeviceDao {
     Field<UUID> CONSOLE_ID = field(name("console_id"), UUID.class);
     Field<Instant> USED_AT = field(name("used_at"), Instant.class);
 
+    void insert(UUID consoleId, String name, String description);
+
+    boolean update(UUID consoleId, UUID id, String name, String description);
+
+    boolean delete(UUID consoleId, UUID id);
+
 }
