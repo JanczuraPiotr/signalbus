@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import pattern.ConsolePattern;
 import pattern.DevicePattern;
 import pl.signalbus.validator.DeviceDTOVaadinValidator;
 import tool.MsgMock;
@@ -50,15 +51,135 @@ class DeviceDTOVaadinValidatorTest implements MsgMock, Note {
     }
 
     @Test
+    void name_with_invalid_space__error() {
+        // Given
+        var dto = new DeviceDTOVaadin("x x",
+                                      DevicePattern.DESCRIPTION,
+                                      ConsolePattern.ID);
+        // When
+        boolean result = validator.isValid(dto, context);
+
+        // Then
+        assertFalse(result);
+        verify(context).disableDefaultConstraintViolation();
+        verify(context).buildConstraintViolationWithTemplate("device.name.e.characters");
+        verify(violationBuilder, times(1)).addPropertyNode(anyString());
+        verify(violationBuilder).addPropertyNode("name");
+
+    }
+
+    @Test
+    void name_with_invalid_tab__error() {
+        // Given
+        var dto = new DeviceDTOVaadin("x\tx",
+                                      DevicePattern.DESCRIPTION,
+                                      ConsolePattern.ID);
+        // When
+        boolean result = validator.isValid(dto, context);
+
+        // Then
+        assertFalse(result);
+        verify(context).disableDefaultConstraintViolation();
+        verify(context).buildConstraintViolationWithTemplate("device.name.e.characters");
+        verify(violationBuilder, times(1)).addPropertyNode(anyString());
+        verify(violationBuilder).addPropertyNode("name");
+    }
+
+    @Test
+    void name_with_invalid_dolar__error() {
+        // Given
+        var dto = new DeviceDTOVaadin("x$x",
+                                      DevicePattern.DESCRIPTION,
+                                      ConsolePattern.ID);
+        // When
+        boolean result = validator.isValid(dto, context);
+
+        // Then
+        assertFalse(result);
+        verify(context).disableDefaultConstraintViolation();
+        verify(context).buildConstraintViolationWithTemplate("device.name.e.characters");
+        verify(violationBuilder, times(1)).addPropertyNode(anyString());
+        verify(violationBuilder).addPropertyNode("name");
+    }
+
+    @Test
+    void description_with_invalid_dolar__error() {
+        // Given
+        var dto = new DeviceDTOVaadin(DevicePattern.NAME_MIN,
+                                      "x$x",
+                                      ConsolePattern.ID);
+        // When
+        boolean result = validator.isValid(dto, context);
+
+        // Then
+        assertFalse(result);
+        verify(context).disableDefaultConstraintViolation();
+        verify(context).buildConstraintViolationWithTemplate("device.description.e.characters");
+        verify(violationBuilder, times(1)).addPropertyNode(anyString());
+        verify(violationBuilder).addPropertyNode("description");
+
+    }
+
+    @Test
+    void description_with_invalid_xor__error() {
+        // Given
+        var dto = new DeviceDTOVaadin(DevicePattern.NAME_MIN,
+                                      "x^x",
+                                      ConsolePattern.ID);
+        // When
+        boolean result = validator.isValid(dto, context);
+
+        // Then
+        assertFalse(result);
+        verify(context).disableDefaultConstraintViolation();
+        verify(context).buildConstraintViolationWithTemplate("device.description.e.characters");
+        verify(violationBuilder, times(1)).addPropertyNode(anyString());
+        verify(violationBuilder).addPropertyNode("description");
+    }
+
+    @Test
+    void description_with_invalid_pipe__error() {
+        // Given
+        var dto = new DeviceDTOVaadin(DevicePattern.NAME_MIN,
+                                      "x|x",
+                                      ConsolePattern.ID);
+        // When
+        boolean result = validator.isValid(dto, context);
+
+        // Then
+        assertFalse(result);
+        verify(context).disableDefaultConstraintViolation();
+        verify(context).buildConstraintViolationWithTemplate("device.description.e.characters");
+        verify(violationBuilder, times(1)).addPropertyNode(anyString());
+        verify(violationBuilder).addPropertyNode("description");
+
+    }
+
+    @Test
+    void description_with_invalid_tab__error() {
+        // Given
+        var dto = new DeviceDTOVaadin("x^x",
+                                      DevicePattern.DESCRIPTION,
+                                      ConsolePattern.ID);
+        // When
+        boolean result = validator.isValid(dto, context);
+
+        // Then
+        assertFalse(result);
+        verify(context).disableDefaultConstraintViolation();
+        verify(context).buildConstraintViolationWithTemplate("device.name.e.characters");
+        verify(violationBuilder, times(1)).addPropertyNode(anyString());
+        verify(violationBuilder).addPropertyNode("name");
+    }
+
+    @Test
     void shouldReturnTrueWhenValuesAreValid() {
         var dtoMin = new DeviceDTOVaadin(DevicePattern.NAME_MIN,
-                                         null,
-                                         null,
-                                         null);
+                                         DevicePattern.DESCRIPTION_NULL,
+                                         ConsolePattern.ID);
         var dtoMax = new DeviceDTOVaadin(DevicePattern.NAME_MAX,
                                          DevicePattern.DESCRIPTION_MAX,
-                                         null,
-                                         null);
+                                         ConsolePattern.ID);
 
         assertTrue(validator.isValid(dtoMin, context));
         assertTrue(validator.isValid(dtoMax, context));
@@ -69,7 +190,8 @@ class DeviceDTOVaadinValidatorTest implements MsgMock, Note {
     void shouldFailWhenNameIsNull() {
         // Given
         var dto = new DeviceDTOVaadin(DevicePattern.NAME_NULL,
-                                      DevicePattern.DESCRIPTION, null, null);
+                                      DevicePattern.DESCRIPTION,
+                                      ConsolePattern.ID);
 
         // When
         boolean result = validator.isValid(dto, context);
@@ -77,7 +199,7 @@ class DeviceDTOVaadinValidatorTest implements MsgMock, Note {
         // Then
         assertFalse(result);
         verify(context).disableDefaultConstraintViolation();
-        verify(context).buildConstraintViolationWithTemplate("device.e.name.none");
+        verify(context).buildConstraintViolationWithTemplate("device.name.e.none");
         verify(violationBuilder, times(1)).addPropertyNode(anyString());
         verify(violationBuilder).addPropertyNode("name");
     }
@@ -87,8 +209,7 @@ class DeviceDTOVaadinValidatorTest implements MsgMock, Note {
         // Given
         var dto = new DeviceDTOVaadin(DevicePattern.NAME_BLANK,
                                       DevicePattern.DESCRIPTION,
-                                      null,
-                                      null);
+                                      ConsolePattern.ID);
 
         // When
         boolean result = validator.isValid(dto, context);
@@ -96,7 +217,7 @@ class DeviceDTOVaadinValidatorTest implements MsgMock, Note {
         // Then
         assertFalse(result);
         verify(context).disableDefaultConstraintViolation();
-        verify(context).buildConstraintViolationWithTemplate("device.e.name.none");
+        verify(context).buildConstraintViolationWithTemplate("device.name.e.none");
         verify(violationBuilder, times(1)).addPropertyNode(anyString());
         verify(violationBuilder).addPropertyNode("name");
     }
@@ -106,8 +227,7 @@ class DeviceDTOVaadinValidatorTest implements MsgMock, Note {
         // Given
         var dto = new DeviceDTOVaadin(DevicePattern.NAME_BELOW_MIN,
                                       DevicePattern.DESCRIPTION_MAX,
-                                      null,
-                                      null);
+                                      ConsolePattern.ID);
 
         // When
         boolean result = validator.isValid(dto, context);
@@ -115,8 +235,8 @@ class DeviceDTOVaadinValidatorTest implements MsgMock, Note {
         // Then
         assertFalse(result);
         verify(context).disableDefaultConstraintViolation();
-        verify(context).buildConstraintViolationWithTemplate("device.e.name.size");
         verify(violationBuilder, times(1)).addPropertyNode(anyString());
+        verify(context).buildConstraintViolationWithTemplate("device.name.e.size");
         verify(violationBuilder).addPropertyNode("name");
     }
 
@@ -125,8 +245,7 @@ class DeviceDTOVaadinValidatorTest implements MsgMock, Note {
         // Given
         var dto = new DeviceDTOVaadin(DevicePattern.NAME_ABOVE_MAX,
                                       DevicePattern.DESCRIPTION,
-                                      null,
-                                      null);
+                                      ConsolePattern.ID);
 
         // When
         boolean result = validator.isValid(dto, context);
@@ -134,7 +253,7 @@ class DeviceDTOVaadinValidatorTest implements MsgMock, Note {
         // Then
         assertFalse(result);
         verify(context).disableDefaultConstraintViolation();
-        verify(context).buildConstraintViolationWithTemplate("device.e.name.size");
+        verify(context).buildConstraintViolationWithTemplate("device.name.e.size");
         verify(violationBuilder, times(1)).addPropertyNode(anyString());
         verify(violationBuilder).addPropertyNode("name");
     }
@@ -144,8 +263,7 @@ class DeviceDTOVaadinValidatorTest implements MsgMock, Note {
         // Given
         var dto = new DeviceDTOVaadin(DevicePattern.NAME_MIN,
                                       DevicePattern.DESCRIPTION_ABOVE_MAX,
-                                      null,
-                                      null);
+                                      ConsolePattern.ID);
 
         // When
         boolean result = validator.isValid(dto, context);
@@ -153,7 +271,7 @@ class DeviceDTOVaadinValidatorTest implements MsgMock, Note {
         // Then
         assertFalse(result);
         verify(context).disableDefaultConstraintViolation();
-        verify(context).buildConstraintViolationWithTemplate("device.e.description");
+        verify(context).buildConstraintViolationWithTemplate("device.description.e.size");
         verify(violationBuilder, times(1)).addPropertyNode(anyString());
         verify(violationBuilder).addPropertyNode("description");
     }
@@ -163,8 +281,7 @@ class DeviceDTOVaadinValidatorTest implements MsgMock, Note {
         // Given
         var dto = new DeviceDTOVaadin(DevicePattern.NAME_NULL,
                                       DevicePattern.DESCRIPTION_ABOVE_MAX,
-                                      null,
-                                      null);
+                                      ConsolePattern.ID);
 
         // When
         boolean result = validator.isValid(dto, context);
@@ -175,10 +292,10 @@ class DeviceDTOVaadinValidatorTest implements MsgMock, Note {
 
         verify(violationBuilder, times(2)).addPropertyNode(anyString());
 
-        verify(context).buildConstraintViolationWithTemplate("device.e.name.none");
+        verify(context).buildConstraintViolationWithTemplate("device.name.e.none");
         verify(violationBuilder).addPropertyNode("name");
 
-        verify(context).buildConstraintViolationWithTemplate("device.e.description");
+        verify(context).buildConstraintViolationWithTemplate("device.description.e.size");
         verify(violationBuilder).addPropertyNode("description");
     }
 
@@ -187,8 +304,7 @@ class DeviceDTOVaadinValidatorTest implements MsgMock, Note {
         // Given
         var dto = new DeviceDTOVaadin(DevicePattern.NAME_BELOW_MIN,
                                       DevicePattern.DESCRIPTION_ABOVE_MAX,
-                                      null,
-                                      null);
+                                      ConsolePattern.ID);
 
         // When
         boolean result = validator.isValid(dto, context);
@@ -199,23 +315,73 @@ class DeviceDTOVaadinValidatorTest implements MsgMock, Note {
 
         verify(violationBuilder, times(2)).addPropertyNode(anyString());
 
-        verify(context).buildConstraintViolationWithTemplate("device.e.name.size");
+        verify(context).buildConstraintViolationWithTemplate("device.name.e.size");
         verify(violationBuilder).addPropertyNode("name");
 
-        verify(context).buildConstraintViolationWithTemplate("device.e.description");
+        verify(context).buildConstraintViolationWithTemplate("device.description.e.size");
         verify(violationBuilder).addPropertyNode("description");
     }
 
     @Test
-    void todo() {
-        todo("DeviceDTOVaadinValidator — brakujące przypadki",
-                "Sprawdzić wymagany consoleId: poprawny identyfikator oraz null z błędem przypisanym do pola consoleId.",
-                "Zweryfikować łączne błędy identyfikatora, nazwy i opisu; obecne przypadki przekazują null także dla poprawnych danych.");
+    void name_null__description_null__consoleId_null__error() {
+        // Given
+        var dto = new DeviceDTOVaadin(DevicePattern.NAME_NULL,
+                                      DevicePattern.DESCRIPTION_NULL,
+                                      ConsolePattern.ID_NULL);
+
+        // When
+        boolean result = validator.isValid(dto, context);
+
+        // Then
+        assertFalse(result);
+        verify(context).disableDefaultConstraintViolation();
+
+        verify(violationBuilder, times(2)).addPropertyNode(anyString());
+
+        verify(context).buildConstraintViolationWithTemplate("device.name.e.none");
+        verify(violationBuilder).addPropertyNode("name");
+
+        verify(context).buildConstraintViolationWithTemplate("device.console.e.none");
+        verify(violationBuilder).addPropertyNode("consoleId");
     }
 
     @Test
-    void proponowaneTesty() {
-        todo("Propozycja dla DeviceDTOVaadinValidationTest",
-                "Sprawdzić nazwę urządzenia złożoną z tabulatorów i znaków nowej linii oraz przypisanie błędu do name.");
+    void name_ok__description_null__consoleId_null__error() {
+        // Given
+        var dto = new DeviceDTOVaadin(DevicePattern.NAME_MIN,
+                                      DevicePattern.DESCRIPTION_NULL,
+                                      ConsolePattern.ID_NULL);
+
+        // When
+        boolean result = validator.isValid(dto, context);
+
+        // Then
+        assertFalse(result);
+        verify(context).disableDefaultConstraintViolation();
+
+        verify(violationBuilder, times(1)).addPropertyNode(anyString());
+
+        verify(context).buildConstraintViolationWithTemplate("device.console.e.none");
+        verify(violationBuilder).addPropertyNode("consoleId");
+    }
+
+    @Test
+    void name_ok__description_ok__consoleId_null__error() {
+        // Given
+        var dto = new DeviceDTOVaadin(DevicePattern.NAME_MIN,
+                                      DevicePattern.DESCRIPTION_MAX,
+                                      ConsolePattern.ID_NULL);
+
+        // When
+        boolean result = validator.isValid(dto, context);
+
+        // Then
+        assertFalse(result);
+        verify(context).disableDefaultConstraintViolation();
+
+        verify(violationBuilder, times(1)).addPropertyNode(anyString());
+
+        verify(context).buildConstraintViolationWithTemplate("device.console.e.none");
+        verify(violationBuilder).addPropertyNode("consoleId");
     }
 }

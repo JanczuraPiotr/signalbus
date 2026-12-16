@@ -35,18 +35,24 @@ public class DeviceDTOVaadinValidator implements ConstraintValidator<DeviceDTOVa
         boolean valid = true;
         context.disableDefaultConstraintViolation();
 
-        if (request.name() == null || request.name()
-                                             .isBlank()) {
-            context.buildConstraintViolationWithTemplate(Msg.get("device.e.name.none"))
+        if (request.name() == null || request.name().isBlank()) {
+            context.buildConstraintViolationWithTemplate(Msg.get("device.name.e.none"))
                    .addPropertyNode("name")
                    .addConstraintViolation()
             ;
             valid = false;
         } else {
-            int len = request.name()
-                             .length();
+            if (!FieldCharacterRules.hasValidNameCharacters(request.name())) {
+                context.buildConstraintViolationWithTemplate(Msg.get("device.name.e.characters"))
+                       .addPropertyNode("name")
+                       .addConstraintViolation()
+                ;
+                valid = false;
+            }
+
+            int len = request.name().length();
             if (len < nameMinLength || len > nameMaxLength) {
-                context.buildConstraintViolationWithTemplate(Msg.get("device.e.name.size",
+                context.buildConstraintViolationWithTemplate(Msg.get("device.name.e.size",
                                                                      nameMinLength,
                                                                      nameMaxLength))
                        .addPropertyNode("name")
@@ -56,18 +62,26 @@ public class DeviceDTOVaadinValidator implements ConstraintValidator<DeviceDTOVa
             }
         }
 
-        if (request.description() != null && request.description()
-                                                    .length() > descriptionMaxLength) {
-            context.buildConstraintViolationWithTemplate(Msg.get("device.e.description",
-                                                                 descriptionMaxLength))
-                   .addPropertyNode("description")
-                   .addConstraintViolation()
-            ;
-            valid = false;
+        if (request.description() != null) {
+            if (request.description().length() > descriptionMaxLength) {
+                context.buildConstraintViolationWithTemplate(Msg.get("device.description.e.size",
+                                                                     descriptionMaxLength))
+                       .addPropertyNode("description")
+                       .addConstraintViolation()
+                ;
+                valid = false;
+            }
+            if (!FieldCharacterRules.hasValidDescriptionCharacters(request.description())) {
+                context.buildConstraintViolationWithTemplate(Msg.get("device.description.e.characters"))
+                       .addPropertyNode("description")
+                       .addConstraintViolation()
+                ;
+                valid = false;
+            }
         }
 
         if (request.consoleId() == null) {
-            context.buildConstraintViolationWithTemplate(Msg.get("device.e.console.none"))
+            context.buildConstraintViolationWithTemplate(Msg.get("device.console.e.none"))
                    .addPropertyNode("consoleId")
                    .addConstraintViolation()
             ;

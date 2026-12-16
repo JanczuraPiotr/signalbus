@@ -9,7 +9,6 @@ import java.util.UUID;
 public record DeviceDTOVaadin(
         String name,
         String description,
-        UUID consoleId,
-        Instant usedAt
+        UUID consoleId
 ) {
 }

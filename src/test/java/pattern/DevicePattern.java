@@ -44,10 +44,8 @@ public class DevicePattern extends Pattern {
 
     public static final DeviceDTOVaadin DEVICE_DTO_EMPTY = new DeviceDTOVaadin(NAME_NULL,
                                                                                DESCRIPTION_NULL,
-                                                                               ID_NULL,
-                                                                               INSTANT_NULL);
+                                                                               ID_NULL);
     public static final DeviceDTOVaadin DEVICE_DTO_BLANK = new DeviceDTOVaadin(NAME_BLANK,
                                                                                DESCRIPTION_BLANK,
-                                                                               ID_BLANK,
-                                                                               INSTANT_BLANK);
+                                                                               ID_BLANK);
 }
