@@ -10,6 +10,7 @@ import pl.signalbus.config.SignalbusProperties;
 import pl.signalbus.model.Variable;
 import pl.signalbus.model.VariableType;
 import pl.signalbus.service.request.VariableRequest;
+import pl.signalbus.validator.FieldCharacterRules;
 
 import java.util.Optional;
 
@@ -31,14 +32,18 @@ final class VariableForm extends FormLayout {
     binder.forField(name)
         .asRequired(Msg.get("console.variable.name.required"))
         .withValidator(value -> !value.isBlank(), Msg.get("console.variable.name.required"))
-        .withValidator(value -> value.strip().length() <= this.properties.maxNameLength(),
+        .withValidator(value -> value == null || value.isBlank() || FieldCharacterRules.hasValidNameCharacters(value),
+            Msg.get("e.i.variable.name.characters"))
+        .withValidator(value -> value == null || value.length() <= this.properties.maxNameLength(),
             Msg.get("e.i.variable.name.length", 1, this.properties.maxNameLength()))
         .bind(fields -> fields.name, (fields, value) -> fields.name = value);
     binder.forField(type)
         .asRequired(Msg.get("console.variable.type.required"))
         .bind(fields -> fields.type, (fields, value) -> fields.type = value);
     binder.forField(description)
-        .withValidator(value -> value.length() <= this.properties.maxDescriptionLength(),
+        .withValidator(value -> value == null || FieldCharacterRules.hasValidDescriptionCharacters(value),
+            Msg.get("e.i.variable.description.characters"))
+        .withValidator(value -> value == null || value.length() <= this.properties.maxDescriptionLength(),
             Msg.get("e.i.variable.description.length", this.properties.maxDescriptionLength()))
         .bind(fields -> fields.description, (fields, value) -> fields.description = value);
 

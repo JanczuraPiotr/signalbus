@@ -36,15 +36,23 @@ public class VariableDTOVaadinValidator implements ConstraintValidator<VariableD
         context.disableDefaultConstraintViolation();
 
         if (request.name() == null || request.name().isBlank()) {
-            context.buildConstraintViolationWithTemplate(Msg.get("variable.e.name.none"))
+            context.buildConstraintViolationWithTemplate(Msg.get("variable.name.e.none"))
                    .addPropertyNode("name")
                    .addConstraintViolation()
             ;
             valid = false;
         } else {
+            if (!FieldCharacterRules.hasValidNameCharacters(request.name())) {
+                context.buildConstraintViolationWithTemplate(Msg.get("variable.name.e.characters"))
+                       .addPropertyNode("name")
+                       .addConstraintViolation()
+                ;
+                valid = false;
+            }
+
             int len = request.name().length();
             if (len < nameMinLength || len > nameMaxLength) {
-                context.buildConstraintViolationWithTemplate(Msg.get("variable.e.name.size",
+                context.buildConstraintViolationWithTemplate(Msg.get("variable.name.e.size",
                                                                      nameMinLength,
                                                                      nameMaxLength))
                        .addPropertyNode("name")
@@ -54,16 +62,26 @@ public class VariableDTOVaadinValidator implements ConstraintValidator<VariableD
             }
         }
 
-        if (request.description() != null && request.description().length() > descriptionMaxLength) {
-            context.buildConstraintViolationWithTemplate(Msg.get("variable.e.description", descriptionMaxLength))
-                   .addPropertyNode("description")
-                   .addConstraintViolation()
-            ;
-            valid = false;
+        if (request.description() != null) {
+            if (request.description().length() > descriptionMaxLength) {
+                context.buildConstraintViolationWithTemplate(Msg.get("variable.description.e.size",
+                                                                     descriptionMaxLength))
+                       .addPropertyNode("description")
+                       .addConstraintViolation()
+                ;
+                valid = false;
+            }
+            if (!FieldCharacterRules.hasValidDescriptionCharacters(request.description())) {
+                context.buildConstraintViolationWithTemplate(Msg.get("variable.description.e.characters"))
+                       .addPropertyNode("description")
+                       .addConstraintViolation()
+                ;
+                valid = false;
+            }
         }
 
         if (request.deviceId() == null) {
-            context.buildConstraintViolationWithTemplate(Msg.get("variable.e.device.none"))
+            context.buildConstraintViolationWithTemplate(Msg.get("variable.device.e.none"))
                    .addPropertyNode("deviceId")
                    .addConstraintViolation()
             ;
