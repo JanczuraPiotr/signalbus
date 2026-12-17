@@ -55,15 +55,4 @@ public class MonitoringViewTest implements Note {
 
     }
 
-    @Test
-    void todo() {
-        todo("MonitoringView — testy jednostkowe",
-                "Sprawdzić tytuł oraz etykiety i kolejność pozycji menu monitoringu.");
-    }
-
-    @Test
-    void proponowaneTesty() {
-        todo("Propozycja dla MonitoringViewTest",
-                "Sprawdzić, czy ponowne utworzenie menu monitoringu zachowuje liczbę pozycji.");
-    }
 }
