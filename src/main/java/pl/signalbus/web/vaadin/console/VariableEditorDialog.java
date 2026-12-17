@@ -6,13 +6,13 @@ import com.vaadin.flow.component.notification.Notification;
 import pl.signalbus.config.Msg;
 import pl.signalbus.model.Device;
 import pl.signalbus.model.Variable;
-import pl.signalbus.service.VariableService;
+import pl.signalbus.service.VariableServiceImpl;
 
 final class VariableEditorDialog extends Dialog {
 
-  VariableEditorDialog(Device deviceRecord, Variable variable, VariableService variables, Runnable onSaved) {
+  VariableEditorDialog(Device deviceRecord, Variable variable, VariableServiceImpl variables, Runnable onSaved) {
     setHeaderTitle(Msg.get(variable == null ? "action.console.variable.add" : "action.console.variable.edit"));
-    VariableForm form = new VariableForm(variable, variables.limits());
+    VariableForm form = new VariableForm(variable, variables.limits()); // TODO limity powinny być brane z konfiguracji ?
     add(form);
     getFooter()
         .add(
@@ -23,8 +23,8 @@ final class VariableEditorDialog extends Dialog {
                 return;
               }
               if (variable == null) {
-                variables.add(deviceRecord.id(), request.type(), request.name(), request.description());
-              } else if (!variables.update(variable.id(), request.type(), request.name(), request.description())) {
+                variables.add(deviceRecord.id(), request.type(), request.direction(), request.name(), request.description());
+              } else if (!variables.update(variable.id(), request.type(), request.direction(), request.name(), request.description())) {
                 Notification.show(Msg.get("console.variable.missing"));
               }
               onSaved.run();
