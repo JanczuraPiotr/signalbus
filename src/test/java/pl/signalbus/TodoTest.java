@@ -22,14 +22,26 @@ public class TodoTest implements Note {
         todo("Utwórz generowanie UUID dla magistrali",
              "Ograniczenie ilości tworzonych magistrali w jednostce czasu",
              "Ograniczenie ilości tworzonych magistrali z tej samej konsoli"
-             );
+        );
     }
 
     @Test
     public void przypisanieZmiennychDoMagistrali() {
         todo("Ograniczenie ilości zmiennych dla magistrali w jednostce czasu",
+             "HomeController — testy integracyjne",
+             "Przejść przez przekierowanie do logowania z chronionej trasy i sprawdzić treść formularza dla konsoli i administratora.",
+             "ConsoleContainerView — testy integracyjne",
+             "Przejść między trasami konsoli w sesji użytkownika i sprawdzić stan nawigacji i menu po każdej zmianie.",
+             "VariableService — testy integracyjne",
+             "Przejść od dodania przez aktualizację do usunięcia zmiennej przez usługę i sprawdzić stan PostgreSQL po każdym kroku.",
+             "Propozycja dla HomeControllerIntegrationTest",
+             "Po zalogowaniu i wylogowaniu otworzyć stronę główną i sprawdzić brak danych poprzedniej sesji.",
+             "Propozycja dla ConsoleContainerViewIntegrationTest",
+             "Przejść z pulpitu do ustawień i z powrotem, sprawdzając brak duplikatów menu.",
+             "Propozycja dla VariableServiceIntegrationTest",
+             "Po nieudanej aktualizacji odczytać zmienną w nowej transakcji i porównać wszystkie pola z pierwotnymi.",
              "Ograniczenie ilości zmiennych dla magistrali w tej samej konsoli"
-             );
+        );
     }
 
     @Test
@@ -58,7 +70,7 @@ public class TodoTest implements Note {
 
     @Test
     public void rules_basic_000() {
-        todo("rule basic.000", Msg.get("rules.basic.000"));
+        todo("rules.basic.000", Msg.get("rules.basic.000"));
     }
 
     @Test
@@ -103,7 +115,7 @@ public class TodoTest implements Note {
 
     @Test
     public void rules_console_creator_002() {
-        todo("rules.console.creator.002" ,Msg.get("rules.console.creator.002"));
+        todo("rules.console.creator.002", Msg.get("rules.console.creator.002"));
     }
 
     @Test
