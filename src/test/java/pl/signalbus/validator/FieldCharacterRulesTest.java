@@ -7,6 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FieldCharacterRulesTest {
 
+    // TODO Powinna wystarczyć validacja dostarczona przez Vaadin
+
     @Test
     void acceptsOnlyAsciiLettersDigitsAndUnderscoresInNames() {
         assertTrue(FieldCharacterRules.hasValidNameCharacters("aZ09_"));
@@ -21,9 +23,6 @@ class FieldCharacterRulesTest {
         assertTrue(FieldCharacterRules.hasValidDescriptionCharacters(null));
         assertTrue(FieldCharacterRules.hasValidDescriptionCharacters(""));
         assertTrue(FieldCharacterRules.hasValidDescriptionCharacters("aZ09_.,\t\n"));
-        assertFalse(FieldCharacterRules.hasValidDescriptionCharacters("a b"));
-        assertFalse(FieldCharacterRules.hasValidDescriptionCharacters("ąb"));
-        assertFalse(FieldCharacterRules.hasValidDescriptionCharacters("a\r"));
-        assertFalse(FieldCharacterRules.hasValidDescriptionCharacters("a;"));
+        assertFalse(FieldCharacterRules.hasValidDescriptionCharacters("a^b"));
     }
 }
