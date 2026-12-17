@@ -16,7 +16,7 @@ import pl.signalbus.model.Device;
 import pl.signalbus.model.Variable;
 import pl.signalbus.dao.DeviceDaoImpl;
 import pl.signalbus.security.UserRole;
-import pl.signalbus.service.VariableService;
+import pl.signalbus.service.VariableServiceImpl;
 
 import java.util.List;
 import java.util.UUID;
@@ -26,11 +26,11 @@ import java.util.UUID;
 public class DeviceView extends VerticalLayout implements ConsoleMenuProvider, HasDynamicTitle {
 
   private final DeviceDaoImpl devices;
-  private final VariableService variables;
+  private final VariableServiceImpl variables;
   private final UUID consoleId;
   private final TreeGrid<Object> grid = new TreeGrid<>();
 
-  public DeviceView(DeviceDaoImpl devices, VariableService variables) {
+  public DeviceView(DeviceDaoImpl devices, VariableServiceImpl variables) {
     this.devices = devices;
     this.variables = variables;
     this.consoleId = UUID.fromString(SecurityContextHolder.getContext().getAuthentication().getName());
@@ -41,9 +41,10 @@ public class DeviceView extends VerticalLayout implements ConsoleMenuProvider, H
     grid.addHierarchyColumn(item -> item instanceof Device deviceRecord ? deviceRecord.name() : ((Variable) item).name())
         .setHeader(Msg.get("console.device.name"))
         .setAutoWidth(true);
-    grid.addColumn(item -> item instanceof Variable variable ? variable.type()
-                                                                       .toString() : "")
+    grid.addColumn(item -> item instanceof Variable variable ? variable.type().toString() : "")
         .setHeader(Msg.get("console.variable.type"));
+    grid.addColumn(item -> item instanceof Variable variable ? variable.direction() : "")
+        .setHeader(Msg.get("console.variable.direction"));
     grid.addColumn(item -> item instanceof Device deviceRecord ? deviceRecord.description() : ((Variable) item).description())
         .setHeader(Msg.get("console.device.description"));
     grid.addComponentColumn(item -> item instanceof Device deviceRecord ? new HorizontalLayout(
