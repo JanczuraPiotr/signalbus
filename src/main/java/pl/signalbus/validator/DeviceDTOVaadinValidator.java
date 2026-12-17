@@ -19,7 +19,7 @@ public class DeviceDTOVaadinValidator implements ConstraintValidator<DeviceDTOVa
     public DeviceDTOVaadinValidator(
             @Value("${signalbus.device.name.min-length:1}") int nameMinLength,
             @Value("${signalbus.device.name.max-length:32}") int nameMaxLength,
-            @Value("${signalbus.device.description.max-length:512}") int descriptionMaxLength
+            @Value("${signalbus.device.description.max-length:128}") int descriptionMaxLength
     ) {
         this.nameMinLength = nameMinLength;
         this.nameMaxLength = nameMaxLength;
