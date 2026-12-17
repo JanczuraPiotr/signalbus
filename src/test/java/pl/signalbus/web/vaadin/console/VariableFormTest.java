@@ -1,9 +1,12 @@
 package pl.signalbus.web.vaadin.console;
 
+import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import org.junit.jupiter.api.Test;
 import pl.signalbus.config.SignalbusProperties;
+import pl.signalbus.model.Variable;
+import pl.signalbus.model.VariableDirection;
 import pl.signalbus.model.VariableType;
 import tool.Note;
 
@@ -24,7 +27,10 @@ class VariableFormTest implements Note {
 
         assertEquals("A_09", request.name());
         assertEquals("a.,\t\n", request.description());
+        assertEquals(VariableDirection.input, request.direction());
         assertEquals(VariableType.DEFAULT, request.type());
+
+        todo("Przemyśleć walidację formularza");
     }
 
     @Test
@@ -34,6 +40,21 @@ class VariableFormTest implements Note {
         descriptionField(form).setValue("a b");
 
         assertTrue(form.validate().isEmpty());
+        todo("Przemyśleć walidację formularza");
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void loadsAndChangesDirection() {
+        var variable = new Variable(1, VariableType.DEFAULT, VariableDirection.output, "temp", null, null, null);
+        var form = new VariableForm(variable, LIMITS);
+        var direction = (RadioButtonGroup<VariableDirection>) form.getChildren()
+                .filter(RadioButtonGroup.class::isInstance).findFirst().orElseThrow();
+
+        assertEquals(VariableDirection.output, direction.getValue());
+        direction.setValue(VariableDirection.input);
+        assertEquals(VariableDirection.input, form.validate().orElseThrow().direction());
+        todo("Przemyśleć walidację formularza");
     }
 
     private static TextField nameField(VariableForm form) {
