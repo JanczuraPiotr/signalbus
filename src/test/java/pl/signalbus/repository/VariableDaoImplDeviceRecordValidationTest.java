@@ -2,11 +2,11 @@ package pl.signalbus.repository;
 
 import org.jooq.DSLContext;
 import org.junit.jupiter.api.Test;
+import pattern.DevicePattern;
+import pattern.VariablePattern;
 import pl.signalbus.dao.VariableDaoImpl;
 import pl.signalbus.model.VariableDirection;
 import pl.signalbus.model.VariableType;
-
-import java.util.UUID;
 
 import tool.Note;
 
@@ -22,16 +22,18 @@ class VariableDaoImplDeviceRecordValidationTest implements Note {
     @Test
     void rejectsUnknownDeviceBeforeInserting() {
         var database = mock(DSLContext.class);
-        var deviceId = UUID.randomUUID();
         var repository = new VariableDaoImpl(database);
 
         var exception = assertThrows(IllegalArgumentException.class,
-                () -> repository.insert(deviceId, VariableType._int16_, VariableDirection.input, "name", null));
+                () -> repository.insert(DevicePattern.ID_UNKNOWN,
+                                        VariableType._int16_,
+                                        VariableDirection.input,
+                                        VariablePattern.NAME_MIN,
+                                        VariablePattern.DESCRIPTION_ABOVE_MAX));
 
-        assertTrue(exception.getMessage().contains(deviceId.toString()));
+        assertTrue(exception.getMessage().contains(DevicePattern.ID_UNKNOWN.toString()));
         verify(database).fetchExists(any(org.jooq.Table.class), any(org.jooq.Condition.class));
         verifyNoMoreInteractions(database);
-        todo("Wygenerowany");
     }
 
     @Test
@@ -40,9 +42,12 @@ class VariableDaoImplDeviceRecordValidationTest implements Note {
         var repository = new VariableDaoImpl(database);
 
         assertThrows(IllegalArgumentException.class,
-                () -> repository.insert(null, VariableType._int16_, VariableDirection.input, "name", null));
+                () -> repository.insert(DevicePattern.ID_NULL,
+                                        VariableType._int16_,
+                                        VariableDirection.input,
+                                        VariablePattern.NAME_MIN,
+                                        VariablePattern.DESCRIPTION_MIN));
         verifyNoMoreInteractions(database);
-        todo("Wygenerowany");
     }
 
     @Test
