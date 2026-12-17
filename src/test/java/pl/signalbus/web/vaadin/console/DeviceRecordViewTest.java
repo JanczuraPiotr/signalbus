@@ -12,6 +12,7 @@ import com.vaadin.flow.component.treegrid.TreeGrid;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.combobox.ComboBox;
+import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import org.junit.jupiter.api.AfterEach;
@@ -24,12 +25,14 @@ import pattern.ConsolePattern;
 import pattern.DevicePattern;
 import pattern.Pattern;
 import pattern.SignalbusPropertiesPattern;
+import pattern.VariablePattern;
 import pl.signalbus.config.Msg;
 import pl.signalbus.dao.DeviceDaoImpl;
 import pl.signalbus.model.Device;
+import pl.signalbus.model.VariableDirection;
 import pl.signalbus.model.VariableType;
 import pl.signalbus.model.Variable;
-import pl.signalbus.service.VariableService;
+import pl.signalbus.service.VariableServiceImpl;
 
 import java.util.Optional;
 import java.util.List;
@@ -53,7 +56,7 @@ public class DeviceRecordViewTest implements Note {
     private static class PropPattern extends SignalbusPropertiesPattern { }
 
     private DeviceView deviceView;
-    private VariableService variables;
+    private VariableServiceImpl variables;
     private DeviceDaoImpl devices;
     private final UUID consoleId = UUID.randomUUID();
 
@@ -63,7 +66,7 @@ public class DeviceRecordViewTest implements Note {
         SecurityContextHolder.getContext().setAuthentication(
                 new UsernamePasswordAuthenticationToken(consoleId.toString(), "password"));
 
-        variables = mock(VariableService.class);
+        variables = mock(VariableServiceImpl.class);
         when(variables.limits()).thenReturn(PropPattern.VARIABLE);
         devices = mock(DeviceDaoImpl.class);
         deviceView = new DeviceView(devices, variables);
@@ -99,13 +102,15 @@ public class DeviceRecordViewTest implements Note {
 
         Variable variable  =new Variable(1,
                                          VariableType._int16_,
-                                         "temperatura",
+                                         VariableDirection.input,
+                                         VariablePattern.NAME_MIN,
                                          null,
                                          DevicePattern.ID,
                                          Pattern.MOMENT_ANY);
         Variable existing = new Variable(2,
                                          VariableType._int16_,
-                                         "ciśnienie",
+                                         VariableDirection.input,
+                                         VariablePattern.NAME_MIN,
                                          null,
                                          DevicePattern.ID,
                                          Pattern.MOMENT_ANY);
@@ -143,20 +148,20 @@ public class DeviceRecordViewTest implements Note {
         assertTrue(type.isInvalid());
         assertTrue(description.isInvalid());
         assertTrue(dialog.isOpened());
-        verify(variables, never()).add(any(), any(), any(), any());
+        verify(variables, never()).add(any(), any(), any(), any(), any());
 
         name.setValue("a".repeat(PropPattern.VARIABLE.maxNameLength() + 1));
         save.click();
         assertTrue(name.isInvalid());
-        verify(variables, never()).add(any(), any(), any(), any());
+        verify(variables, never()).add(any(), any(), any(), any(), any());
 
         @SuppressWarnings("unchecked")
         ComboBox<VariableType> variableType = ((ComboBox<VariableType>) type);
         variableType.setValue(VariableType.DEFAULT);
         description.clear();
-        name.setValue(" temp ");
+        name.setValue("temp");
         save.click();
-        verify(variables).add(DevicePattern.ID, VariableType.DEFAULT, "temp", null);
+        verify(variables).add(DevicePattern.ID, VariableType.DEFAULT, VariableDirection.input, "temp", null);
         verify(variables, org.mockito.Mockito.times(2)).findByDeviceId(DevicePattern.ID);
         assertEquals(List.of(existing, variable), ((TreeGrid<Object>) grid).getTreeData().getChildren(DevicePattern.DEVICE));
         assertTrue(((TreeGrid<Object>) grid).isExpanded(DevicePattern.DEVICE));
@@ -167,11 +172,11 @@ public class DeviceRecordViewTest implements Note {
     @Test
     void editVariableAndRefreshBranch() throws Exception {
         Device deviceRecord = new Device(ConsolePattern.ID, "Urządzenie", null, consoleId, Pattern.MOMENT_ANY);
-        Variable variable = new Variable(1, VariableType._int16_, "temperatura", "opis", deviceRecord.id(), Pattern.MOMENT_ANY);
-        Variable updated = new Variable(1, VariableType._int16_, "nowa", "opis", deviceRecord.id(), Pattern.MOMENT_ANY);
+        Variable variable = new Variable(1, VariableType._int16_, VariableDirection.output, "temperatura", "opis", deviceRecord.id(), Pattern.MOMENT_ANY);
+        Variable updated = new Variable(1, VariableType._int16_, VariableDirection.input, "nowa", "opis", deviceRecord.id(), Pattern.MOMENT_ANY);
         when(devices.findAll(consoleId)).thenReturn(List.of(deviceRecord));
         when(variables.findByDeviceId(deviceRecord.id())).thenReturn(List.of(variable), List.of(updated));
-        when(variables.update(1, VariableType._int16_, "nowa", "opis")).thenReturn(true);
+        when(variables.update(1, VariableType._int16_, VariableDirection.input, "nowa", "opis")).thenReturn(true);
         deviceView = new DeviceView(devices, variables);
         UI.getCurrent().add(deviceView);
         TreeGrid<Object> grid = (TreeGrid<Object>) deviceView.getChildren().filter(TreeGrid.class::isInstance).findFirst().orElseThrow();
@@ -182,6 +187,9 @@ public class DeviceRecordViewTest implements Note {
         FormLayout form = (FormLayout) dialog.getChildren().findFirst().orElseThrow();
         assertFalse(_get(form, TextField.class).isReadOnly());
         assertFalse(_get(form, ComboBox.class).isReadOnly());
+        var direction = (RadioButtonGroup<VariableDirection>) _get(form, RadioButtonGroup.class);
+        assertEquals(VariableDirection.output, direction.getValue());
+        direction.setValue(VariableDirection.input);
         assertFalse(_get(form, TextArea.class).isReadOnly());
         TextField name = (TextField) form.getChildren().filter(TextField.class::isInstance).findFirst().orElseThrow();
         assertEquals("temperatura", name.getValue());
@@ -189,10 +197,10 @@ public class DeviceRecordViewTest implements Note {
         name.setValue(" ");
         save.click();
         assertTrue(name.isInvalid());
-        verify(variables, never()).update(1, VariableType._int16_, "", "opis");
-        name.setValue(" nowa ");
+        verify(variables, never()).update(1, VariableType._int16_, VariableDirection.input, "", "opis");
+        name.setValue("nowa");
         save.click();
-        verify(variables).update(1, VariableType._int16_, "nowa", "opis");
+        verify(variables).update(1, VariableType._int16_, VariableDirection.input, "nowa", "opis");
         assertEquals(List.of(updated), grid.getTreeData().getChildren(deviceRecord));
         assertTrue(grid.isExpanded(deviceRecord));
         todo("AI");
@@ -201,7 +209,7 @@ public class DeviceRecordViewTest implements Note {
     @Test
     void deleteVariableAfterConfirmation() throws Exception {
         Device deviceRecord = new Device(ConsolePattern.ID, "Urządzenie", null, consoleId, Pattern.MOMENT_ANY);
-        Variable variable = new Variable(1, VariableType._int16_, "temperatura", null, deviceRecord.id(), Pattern.MOMENT_ANY);
+        Variable variable = new Variable(1, VariableType._int16_, VariableDirection.input, "temperatura", null, deviceRecord.id(), Pattern.MOMENT_ANY);
         when(devices.findAll(consoleId)).thenReturn(List.of(deviceRecord));
         when(variables.findByDeviceId(deviceRecord.id())).thenReturn(List.of(variable), List.of());
         when(variables.delete(1)).thenReturn(true);
