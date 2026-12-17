@@ -1,32 +1,13 @@
 package pl.signalbus;
 
-import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.ansi.AnsiColor;
-import org.springframework.boot.ansi.AnsiOutput;
+import org.junit.jupiter.api.TestMethodOrder;
 import pl.signalbus.config.Msg;
+import tool.Note;
 
-public class TodoTest {
-
-    protected void todo(String message) {
-        AnsiOutput.setEnabled(AnsiOutput.Enabled.ALWAYS);
-        System.err.println(AnsiOutput.toString(AnsiColor.BRIGHT_YELLOW, message));
-        Assumptions.abort("TODO: " + message);
-    }
-
-    protected void todo(String message, String... reasons) {
-        AnsiOutput.setEnabled(AnsiOutput.Enabled.ALWAYS);
-        System.err.println(AnsiOutput.toString(AnsiColor.BRIGHT_YELLOW, message));
-
-        if (reasons != null) {
-            int i = 1;
-            for (String reason : reasons) {
-                System.err.println(AnsiOutput.toString(AnsiColor.GREEN, "\t" + reason));
-            }
-        }
-
-        Assumptions.abort("TODO: " + message);
-    }
+@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
+public class TodoTest implements Note {
 
     @Test
     public void generowanieKonsoli() {
@@ -41,14 +22,26 @@ public class TodoTest {
         todo("Utwórz generowanie UUID dla magistrali",
              "Ograniczenie ilości tworzonych magistrali w jednostce czasu",
              "Ograniczenie ilości tworzonych magistrali z tej samej konsoli"
-             );
+        );
     }
 
     @Test
     public void przypisanieZmiennychDoMagistrali() {
         todo("Ograniczenie ilości zmiennych dla magistrali w jednostce czasu",
+             "HomeController — testy integracyjne",
+             "Przejść przez przekierowanie do logowania z chronionej trasy i sprawdzić treść formularza dla konsoli i administratora.",
+             "ConsoleContainerView — testy integracyjne",
+             "Przejść między trasami konsoli w sesji użytkownika i sprawdzić stan nawigacji i menu po każdej zmianie.",
+             "VariableService — testy integracyjne",
+             "Przejść od dodania przez aktualizację do usunięcia zmiennej przez usługę i sprawdzić stan PostgreSQL po każdym kroku.",
+             "Propozycja dla HomeControllerIntegrationTest",
+             "Po zalogowaniu i wylogowaniu otworzyć stronę główną i sprawdzić brak danych poprzedniej sesji.",
+             "Propozycja dla ConsoleContainerViewIntegrationTest",
+             "Przejść z pulpitu do ustawień i z powrotem, sprawdzając brak duplikatów menu.",
+             "Propozycja dla VariableServiceIntegrationTest",
+             "Po nieudanej aktualizacji odczytać zmienną w nowej transakcji i porównać wszystkie pola z pierwotnymi.",
              "Ograniczenie ilości zmiennych dla magistrali w tej samej konsoli"
-             );
+        );
     }
 
     @Test
@@ -122,7 +115,7 @@ public class TodoTest {
 
     @Test
     public void rules_console_creator_002() {
-        todo("rules.console.creator.002" ,Msg.get("rules.console.creator.002"));
+        todo("rules.console.creator.002", Msg.get("rules.console.creator.002"));
     }
 
     @Test
@@ -175,5 +168,119 @@ public class TodoTest {
         todo("rules.magistrala.006", Msg.get("rules.magistrala.006"));
     }
 
+    @Test
+    public void _20261120142217() {
+        todo("navi.console.monitoring.device");
+    }
+
+    @Test
+    public void _20261120142239() {
+        todo("navi.console.monitoring.magistrala");
+    }
+
+    @Test
+    public void _20261120142319() {
+        todo("navi.console.monitoring.variable");
+    }
+
+    @Test
+    public void _20261120160548() {
+        todo("Formularz ustawień",
+             "action.console.settings.save",
+             "action.console.settings.cancel",
+             "action.console.settings.export"
+        );
+    }
+
+    @Test
+    public void oddzielenieDanychKonsol() {
+        todo("Przypisanie urządzeń i magistral do właściciela",
+             "Powiązać urządzenia i magistrale z konsolą oraz ustalić migrację istniejących urządzeń",
+             "Ograniczyć listy, odczyty i zmiany do danych zalogowanej konsoli, także przy bezpośrednim odwołaniu po identyfikatorze"
+        );
+    }
+
+    @Test
+    public void zarzadzanieDostepemUrzadzen() {
+        todo("Osobne poświadczenia dla każdego urządzenia",
+             "Umożliwić wydanie, wymianę i unieważnienie poświadczenia z poziomu konsoli",
+             "Ograniczyć uprawnienia urządzenia do przypisanych mu zmiennych i dozwolonych operacji"
+        );
+    }
+
+    @Test
+    public void kontraktPublikowaniaPomiarow() {
+        todo("Udokumentowane API publikowania wartości zmiennych",
+             "Opisać format żądania, zakresy typów, jednostki i odpowiedzi na błędy walidacji",
+             "Obsłużyć ponowienie po przerwanym połączeniu bez zapisywania tego samego pomiaru dwukrotnie"
+        );
+    }
+
+    @Test
+    public void historiaPomiarow() {
+        todo("Historia wartości zmiennych",
+             "Zapisywać czas pomiaru i czas przyjęcia danych oraz ustalić obsługę pomiarów odebranych z opóźnieniem",
+             "Udostępnić wykres dla wybranego przedziału i ustalić okres przechowywania danych"
+        );
+    }
+
+    @Test
+    public void alarmyDlaPomiarow() {
+        todo("Alarmy po przekroczeniu progu lub utracie aktualności pomiarów",
+             "Umożliwić ustawienie progów i dopuszczalnego czasu od ostatniego pomiaru dla zmiennej",
+             "Rejestrować początek i koniec alarmu oraz ograniczyć wielokrotne powiadomienia o tym samym zdarzeniu"
+        );
+    }
+
+    @Test
+    public void historiaZmianKonfiguracji() {
+        todo("Historia zmian konfiguracji konsoli",
+             "Zapisywać kto, kiedy i które pola zmienił w urządzeniu, magistrali lub definicji zmiennej",
+             "Udostępnić filtrowanie historii w obrębie konsoli i ustalić okres przechowywania wpisów"
+        );
+    }
+
+    @Test
+    public void importKonfiguracjiKonsoli() {
+        todo("Import wersjonowanej konfiguracji konsoli",
+             "Pokazać podgląd zmian i konflikty nazw lub powiązań przed zatwierdzeniem",
+             "Zastosować import atomowo i wyłączyć poświadczenia z formatu importu oraz eksportu"
+        );
+    }
+
+    @Test
+    public void diagnostykaPolaczeniaUrzadzenia() {
+        todo("Diagnostyka komunikacji urządzenia w panelu konsoli",
+             "Pokazać czas ostatniego kontaktu i ostatniego zaakceptowanego pomiaru",
+             "Pokazać przyczynę odrzucenia ostatniego pomiaru oraz wskazać pole wymagające poprawy"
+        );
+    }
+
+    @Test
+    public void spojnosciPrzypisaniaZmiennej() {
+        todo("Spójność przypisania zmiennej do magistrali",
+             "Uzgodnić ograniczenie unikalności variable_id w bazie z ON CONFLICT (variable_id) w repozytorium i zabezpieczyć równoczesne przypisania.",
+             "Uzgodnić aktualny schemat z testem MagistralaSchemaIntegrationTest, który zakłada pole device.magistrala_id i dodatkowe ograniczenia.",
+             "Ustalić reguły przynależności urządzenia i zmiennej do magistrali oraz zapewnić izolację konsol także przy bezpośrednim zapisie do bazy."
+        );
+    }
+
+    @Test
+    public void pokrycieRepozytoriow() {
+        todo("Uzupełnić rzeczywiste testy repozytoriów",
+             "Przetestować dodatnie operacje CRUD, sortowanie, puste wyniki, izolację konsol i usuwanie kaskadowe urządzeń oraz zmiennych.",
+             "Zastąpić nieaktywne scenariusze VariableRepositoryTest i placeholdery integracyjne wykonywalnymi testami.",
+             "Nie wywoływać Note.todo() po asercjach w działających testach: powoduje oznaczenie testu jako przerwanego."
+        );
+    }
+
+    @Test
+    public void pokrycieWidokowIKonfiguracjaMigracji() {
+        todo("Dokończyć weryfikację widoków i migracji",
+             "Dodać testy anulowania i nieudanych operacji dialogów urządzeń, zmiennych i magistral oraz integracyjne testy tras, autoryzacji i trwałości danych.",
+             "Przeanalizować liczbę zapytań do bazy przy wyświetlaniu zmiennych dla wielu magistral.",
+             "Zaplanować nowe migracje zamiast zmiany migracji już zastosowanych w istniejących bazach i sprawdzić aktualizację danych."
+        );
+    }
 
 }

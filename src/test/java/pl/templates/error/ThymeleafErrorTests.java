@@ -62,4 +62,9 @@ public class ThymeleafErrorTests extends ThymeleafTestBase {
         assertEquals(Msg.get("http.500.description"), doc.select(".error-container .content .error p.description").text());
     }
 
+    @Test
+    void missingErrorTemplateTests() {
+        new tool.Note() {}.todo("Uzupełnić testy szablonów błędów",
+                "Sprawdzić renderowanie zasobów i linków przy aplikacji działającej pod niepustą ścieżką kontekstu.");
+    }
 }

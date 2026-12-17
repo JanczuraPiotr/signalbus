@@ -9,6 +9,7 @@ import org.springframework.boot.security.autoconfigure.SecurityProperties;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import pattern.ConsolePattern;
 import pattern.Pattern;
 import pl.signalbus.config.SecurityConfig;
 
@@ -28,7 +29,7 @@ class PanelAuthenticationTests {
         var connection = new MockConnection(context -> {
             var dsl = DSL.using(SQLDialect.POSTGRES);
             var result = dsl.newResult(passwordField);
-            if (Pattern.CONSOLE_UUID.equals(context.bindings()[0])) {
+            if (ConsolePattern.ID.equals(context.bindings()[0])) {
                 result.add(dsl.newRecord(passwordField).value1(encoder.encode("console-secret")));
             }
             return new MockResult[]{new MockResult(result.size(), result)};
@@ -51,9 +52,9 @@ class PanelAuthenticationTests {
     @Test
     void consoleUsesDatabasePasswordAndConsoleRole() {
         var authentication = provider().authenticate(
-                UsernamePasswordAuthenticationToken.unauthenticated(Pattern.CONSOLE_UUID.toString(), "console-secret"));
+                UsernamePasswordAuthenticationToken.unauthenticated(ConsolePattern.ID.toString(), "console-secret"));
         assertTrue(authentication.isAuthenticated());
-        assertEquals(Pattern.CONSOLE_UUID.toString(), authentication.getName());
+        assertEquals(ConsolePattern.ID.toString(), authentication.getName());
         assertFalse(authentication.getAuthorities().stream()
                                   .anyMatch(role -> UserRole.ROLE_ADMIN.equals(role.getAuthority())));
         assertTrue(authentication.getAuthorities().stream()
@@ -62,7 +63,7 @@ class PanelAuthenticationTests {
 
     @Test
     void wrongPasswordsAreRejectedForBothPanels() {
-        for (String username : new String[]{Pattern.ADMIN_NAME, Pattern.CONSOLE_UUID.toString()}) {
+        for (String username : new String[]{ConsolePattern.ID.toString(), Pattern.ADMIN_NAME}) {
             assertThrows(BadCredentialsException.class, () -> provider().authenticate(
                     UsernamePasswordAuthenticationToken.unauthenticated(username, "wrong")));
         }

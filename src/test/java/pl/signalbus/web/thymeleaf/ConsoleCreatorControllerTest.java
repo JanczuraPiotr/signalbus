@@ -15,6 +15,8 @@ import pl.signalbus.service.ConsoleUUIDService;
 
 import java.util.UUID;
 
+import tool.Note;
+
 import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.name;
 import static org.jooq.impl.DSL.table;
@@ -27,7 +29,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
-class ConsoleCreatorControllerTest {
+class ConsoleCreatorControllerTest implements Note {
 
     private static final String TEST_UUID = "72a51d70-5ee1-4c88-9ee8-a8b01195da12";
 
@@ -128,5 +130,29 @@ class ConsoleCreatorControllerTest {
         assertNotEquals("secret123", hash.getValue());
         assertTrue(passwordEncoder.matches("secret123", hash.getValue()));
         assertFalse(passwordEncoder.matches("wrong", hash.getValue()));
+    }
+
+    @Test
+    void todo() {
+        todo("ConsoleCreatorController — testy integracyjne",
+                "Przetestować ponowne zgłoszenie tego samego UUID i sprawdzić, czy istniejące konto pozostaje dostępne z dotychczasowym hasłem.");
+    }
+
+    @Test
+    void todoRegistrationWithoutCsrf() {
+        todo("ConsoleCreatorController — ochrona rejestracji przed CSRF",
+                "Sprawdzić, że poprawne dane wysłane bez tokenu CSRF otrzymują 403 i nie powodują zapisu do bazy.");
+    }
+
+    @Test
+    void todoRegistrationWithMissingParameters() {
+        todo("ConsoleCreatorController — brak wymaganych parametrów",
+                "Sprawdzić osobno brak username, password i passwordRepeat w żądaniu z tokenem CSRF: odpowiedź 400 i brak zapisu do bazy.");
+    }
+
+    @Test
+    void proponowaneTesty() {
+        todo("Propozycja dla ConsoleCreatorControllerTest",
+                "Po błędzie potwierdzenia hasła poprawić formularz i sprawdzić, czy ten sam UUID pozwala utworzyć dokładnie jedną konsolę.");
     }
 }

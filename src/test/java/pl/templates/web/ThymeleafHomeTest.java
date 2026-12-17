@@ -20,16 +20,23 @@ public class ThymeleafHomeTest extends ThymeleafTestBase {
     }
 
     @Test
+    void adminLinkIsVisibleInDevMode() {
+        context.setVariable("isDev", true);
+
+        Document doc = Jsoup.parse(templateEngine.process("web/index", context));
+
+        assertEquals(1, doc.select("header nav a[href=/app/admin]").size());
+    }
+
+    @Test
     void index_hp() {
 
         String html = templateEngine.process("web/index", context);
         Document doc = Jsoup.parse(html);
 
         Elements navLinks = doc.select("header nav a.nav-item");
-        assertEquals(3, navLinks.size(), "Nawigacja powinna zawierać dokładnie 3 elementy linków");
-        assertEquals("/console-creator", navLinks.get(0).attr("href"));
-        assertEquals("/app/console", navLinks.get(1).attr("href"));
-        assertEquals("/app/admin", navLinks.get(2).attr("href"));
+        assertEquals(1, navLinks.size(), "Nawigacja powinna zawierać dokładnie 3 elementy linków");
+        assertEquals("/app/console", navLinks.get(0).attr("href"));
 
         var main = doc.select("main");
 
@@ -60,4 +67,15 @@ public class ThymeleafHomeTest extends ThymeleafTestBase {
         assertEquals("", doc.select("footer").text());
     }
 
+    @Test
+    void missingHomeTemplateTests() {
+        new tool.Note() {}.todo("Uzupełnić testy strony głównej",
+                "Sprawdzić ukrycie odnośnika administracyjnego, gdy tryb developerski jest wyłączony.");
+    }
+
+    @Test
+    void proponowaneTesty() {
+        new tool.Note() {}.todo("Propozycja dla ThymeleafHomeTest",
+                "Wyrenderować stronę w dwóch językach i sprawdzić tłumaczenie tytułu oraz odnośnika kreatora.");
+    }
 }

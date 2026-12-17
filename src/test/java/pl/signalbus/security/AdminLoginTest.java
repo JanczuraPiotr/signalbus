@@ -132,4 +132,10 @@ class AdminLoginTest {
         assertEquals(302, resp.statusCode());
         assertTrue(resp.headers().firstValue("Location").orElse("").endsWith("/login"));
     }
+
+    @Test
+    void proponowaneTesty() {
+        new tool.Note() {}.todo("Propozycja dla AdminLoginTest",
+                "Sprawdzić dostęp do panelu administratora po wylogowaniu i ponownym otwarciu jego adresu.");
+    }
 }

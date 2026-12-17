@@ -102,4 +102,16 @@ public class ConsoleCreatorTest extends ThymeleafTestBase {
         assertEquals(errorMsg, errorP.text());
     }
 
+    @Test
+    void missingCreatorTemplateTests() {
+        new tool.Note() {}.todo("Uzupełnić testy szablonu kreatora konsoli",
+                "Sprawdzić renderowanie formularza bez UUID oraz bez komunikatu błędu.",
+                "Sprawdzić bezpieczne kodowanie wartości UUID i komunikatu zawierających znaki HTML.");
+    }
+
+    @Test
+    void proponowaneTesty() {
+        new tool.Note() {}.todo("Propozycja dla ConsoleCreatorTest",
+                "Po błędzie walidacji sprawdzić zachowanie UUID oraz puste pola hasła i potwierdzenia.");
+    }
 }

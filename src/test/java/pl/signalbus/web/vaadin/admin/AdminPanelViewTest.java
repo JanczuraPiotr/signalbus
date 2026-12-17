@@ -11,10 +11,12 @@ import pl.signalbus.config.Msg;
 
 import java.util.Optional;
 
+import tool.Note;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-class AdminPanelViewTest {
+class AdminPanelViewTest implements Note {
 
     private AuthenticationContext authenticationContext;
     private AdminPanelView adminPanelView;
@@ -50,8 +52,8 @@ class AdminPanelViewTest {
 
     @Test
     void shouldTriggerLogoutWhenLogoutButtonClicked() {
-        Button logoutButton = findButtonByText(Msg.get("app.navi.logout"));
-        assertNotNull(logoutButton, "Przycisk '"+Msg.get("app.navi.logout")+"' powinien istnieć");
+        Button logoutButton = findButtonByText(Msg.get("navi.logout"));
+        assertNotNull(logoutButton, "Przycisk '"+Msg.get("navi.logout")+"' powinien istnieć");
 
         logoutButton.click();
 
@@ -60,7 +62,7 @@ class AdminPanelViewTest {
 
     @Test
     void shouldHaveHomeButtonPresent() {
-        Button homeButton = findButtonByText(Msg.get("app.navi.main"));
+        Button homeButton = findButtonByText(Msg.get("navi.main"));
         assertNotNull(homeButton, "Przycisk powrotu powinien istnieć");
     }
 
@@ -77,5 +79,17 @@ class AdminPanelViewTest {
                              .filter(b -> text.equals(b.getText()))
                              .findFirst()
                              .orElse(null);
+    }
+
+    @Test
+    void todo() {
+        todo("AdminPanelView — testy jednostkowe",
+                "Sprawdzić tytuł strony i cel nawigacji przycisku powrotu.");
+    }
+
+    @Test
+    void proponowaneTesty() {
+        todo("Propozycja dla AdminPanelViewTest",
+                "Utworzyć dwa panele i sprawdzić, czy każdy ma własne przyciski i niezależną obsługę kliknięć.");
     }
 }

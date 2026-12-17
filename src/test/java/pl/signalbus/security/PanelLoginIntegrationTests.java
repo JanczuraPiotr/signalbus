@@ -14,6 +14,8 @@ import org.springframework.web.context.WebApplicationContext;
 
 import java.util.UUID;
 
+import tool.Note;
+
 import static org.jooq.impl.DSL.*;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
@@ -27,7 +29,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 
 @SpringBootTest(properties = {"spring.security.user.name=admin", "spring.security.user.password=password"})
-class PanelLoginIntegrationTests {
+class PanelLoginIntegrationTests implements Note {
     private static final UUID CONSOLE_ID = UUID.fromString("72a51d70-5ee1-4c88-9ee8-a8b01195da12");
 
     @Autowired
@@ -131,4 +133,9 @@ class PanelLoginIntegrationTests {
                 .andReturn().getRequest().getSession(false);
     }
 
+    @Test
+    void todo() {
+        todo("SecurityConfig — testy integracyjne",
+                "Sprawdzić wylogowanie obu ról i ponowną próbę wejścia do panelu w tej samej sesji.");
+    }
 }
