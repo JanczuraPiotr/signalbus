@@ -3,6 +3,7 @@ package pl.signalbus.repository;
 import org.jooq.DSLContext;
 import org.junit.jupiter.api.Test;
 import pl.signalbus.dao.VariableDaoImpl;
+import pl.signalbus.model.VariableDirection;
 import pl.signalbus.model.VariableType;
 
 import java.util.UUID;
@@ -25,7 +26,7 @@ class VariableDaoImplDeviceRecordValidationTest implements Note {
         var repository = new VariableDaoImpl(database);
 
         var exception = assertThrows(IllegalArgumentException.class,
-                () -> repository.insert(deviceId, VariableType._int16_, "name", null));
+                () -> repository.insert(deviceId, VariableType._int16_, VariableDirection.input, "name", null));
 
         assertTrue(exception.getMessage().contains(deviceId.toString()));
         verify(database).fetchExists(any(org.jooq.Table.class), any(org.jooq.Condition.class));
@@ -39,7 +40,7 @@ class VariableDaoImplDeviceRecordValidationTest implements Note {
         var repository = new VariableDaoImpl(database);
 
         assertThrows(IllegalArgumentException.class,
-                () -> repository.insert(null, VariableType._int16_, "name", null));
+                () -> repository.insert(null, VariableType._int16_, VariableDirection.input, "name", null));
         verifyNoMoreInteractions(database);
         todo("Wygenerowany");
     }
