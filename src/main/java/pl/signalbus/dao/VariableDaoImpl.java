@@ -60,7 +60,7 @@ public class VariableDaoImpl implements VariableDao {
 
     public Variable insert(UUID deviceId, VariableType type, VariableDirection direction, String name, String description) {
         if (deviceId == null || !dsl.fetchExists(DeviceDao.TABLE, DeviceDao.ID.eq(deviceId))) {
-            throw new IllegalArgumentException(Msg.get("devcie.e.none", deviceId));
+            throw new IllegalArgumentException(Msg.get("device.e.none", deviceId));
         }
         var record = dsl.insertInto(TABLE, TYPE, DIRECTION, NAME, DESCRIPTION, DEVICE_ID)
                         .values(enumValue(type), directionValue(direction), val(name), val(description), val(deviceId))
