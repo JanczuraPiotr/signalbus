@@ -19,7 +19,7 @@ public class VariableDTOVaadinValidator implements ConstraintValidator<VariableD
     public VariableDTOVaadinValidator(
             @Value("${signalbus.variable.name.min-length:1}") int nameMinLength,
             @Value("${signalbus.variable.name.max-length:32}") int nameMaxLength,
-            @Value("${signalbus.variable.description.max-length:512}") int descriptionMaxLength
+            @Value("${signalbus.variable.description.max-length:128}") int descriptionMaxLength
     ) {
         this.nameMinLength = nameMinLength;
         this.nameMaxLength = nameMaxLength;
