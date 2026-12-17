@@ -2,8 +2,12 @@ package pl.signalbus.dao;
 
 import org.jooq.Field;
 import org.jooq.Table;
+import pl.signalbus.model.Variable;
+import pl.signalbus.model.VariableDirection;
+import pl.signalbus.model.VariableType;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 import static org.jooq.impl.DSL.field;
@@ -18,4 +22,12 @@ public interface VariableDao {
     Field<String> DESCRIPTION = field(name("description"), String.class);
     Field<UUID> DEVICE_ID = field(name("device_id"), UUID.class);
     Field<Instant> USED_AT = field(name("used_at"), Instant.class);
+
+    List<Variable> findByDeviceId(UUID deviceId);
+
+    Variable insert(UUID deviceId, VariableType type, VariableDirection direction, String name, String description);
+
+    boolean update(long id, VariableType type, VariableDirection direction, String name, String description);
+
+    boolean delete(long id);
 }
