@@ -19,7 +19,7 @@ public class MagistralaDTOVaadinValidator implements ConstraintValidator<Magistr
     public MagistralaDTOVaadinValidator(
             @Value("${signalbus.magistrala.name.min-length:1}") int nameMinLength,
             @Value("${signalbus.magistrala.name.max-length:32}") int nameMaxLength,
-            @Value("${signalbus.magistrala.description.max-length:512}") int descriptionMaxLength
+            @Value("${signalbus.magistrala.description.max-length:128}") int descriptionMaxLength
     ) {
         this.nameMinLength = nameMinLength;
         this.nameMaxLength = nameMaxLength;
@@ -37,16 +37,24 @@ public class MagistralaDTOVaadinValidator implements ConstraintValidator<Magistr
 
         if (request.name() == null || request.name()
                                              .isBlank()) {
-            context.buildConstraintViolationWithTemplate(Msg.get("magistrala.e.name.none"))
+            context.buildConstraintViolationWithTemplate(Msg.get("magistrala.name.e.none"))
                    .addPropertyNode("name")
                    .addConstraintViolation()
             ;
             valid = false;
         } else {
+            if (!FieldCharacterRules.hasValidNameCharacters(request.name())) {
+                context.buildConstraintViolationWithTemplate(Msg.get("magistrala.name.e.characters"))
+                       .addPropertyNode("name")
+                       .addConstraintViolation()
+                ;
+                valid = false;
+            }
+
             int len = request.name()
                              .length();
             if (len < nameMinLength || len > nameMaxLength) {
-                context.buildConstraintViolationWithTemplate(Msg.get("magistrala.e.name.size",
+                context.buildConstraintViolationWithTemplate(Msg.get("magistrala.name.e.size",
                                                                      nameMinLength,
                                                                      nameMaxLength))
                        .addPropertyNode("name")
@@ -56,18 +64,26 @@ public class MagistralaDTOVaadinValidator implements ConstraintValidator<Magistr
             }
         }
 
-        if (request.description() != null && request.description()
-                                                    .length() > descriptionMaxLength) {
-            context.buildConstraintViolationWithTemplate(Msg.get("magistrala.e.description",
-                                                                 descriptionMaxLength))
-                   .addPropertyNode("description")
-                   .addConstraintViolation()
-            ;
-            valid = false;
+        if (request.description() != null) {
+            if (request.description().length() > descriptionMaxLength) {
+                context.buildConstraintViolationWithTemplate(Msg.get("magistrala.description.e.size",
+                                                                     descriptionMaxLength))
+                       .addPropertyNode("description")
+                       .addConstraintViolation()
+                ;
+                valid = false;
+            }
+            if (!FieldCharacterRules.hasValidDescriptionCharacters(request.description())) {
+                context.buildConstraintViolationWithTemplate(Msg.get("magistrala.description.e.characters"))
+                       .addPropertyNode("description")
+                       .addConstraintViolation()
+                ;
+                valid = false;
+            }
         }
 
         if (request.consoleId() == null) {
-            context.buildConstraintViolationWithTemplate(Msg.get("magistrala.e.console.none"))
+            context.buildConstraintViolationWithTemplate(Msg.get("magistrala.console.e.none"))
                    .addPropertyNode("consoleId")
                    .addConstraintViolation()
             ;
