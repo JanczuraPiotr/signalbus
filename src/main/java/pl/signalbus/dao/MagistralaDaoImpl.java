@@ -10,7 +10,6 @@ import java.util.UUID;
 
 @Repository
 public class MagistralaDaoImpl implements MagistralaDao {
-
     private final DSLContext dsl;
 
     public MagistralaDaoImpl(DSLContext dsl) {
@@ -56,7 +55,10 @@ public class MagistralaDaoImpl implements MagistralaDao {
                     (select 1 from magistrala_variable mv where mv.variable_id = v.id)
                 order by d.name, v.name, v.id
                 """, consoleId).map(r -> new MagistralaVariable(r.get("id", Long.class),
-                                                                r.get("name", String.class), r.get("device_name", String.class), r.get("device_id", UUID.class)));
+                                                                r.get("name", String.class),
+                                                                r.get("device_name", String.class),
+                                                                r.get("device_id", UUID.class)));
+
     }
 
     public List<MagistralaVariable> findVariables(UUID consoleId, long magistralaId) {
@@ -68,7 +70,10 @@ public class MagistralaDaoImpl implements MagistralaDao {
                 where m.console_id = ? and m.id = ? and d.console_id = ?
                 order by d.name, v.name, v.id
                 """, consoleId, magistralaId, consoleId).map(r -> new MagistralaVariable(r.get("id", Long.class),
-                                                                                         r.get("name", String.class), r.get("device_name", String.class), r.get("device_id", UUID.class)));
+                                                                                         r.get("name", String.class),
+                                                                                         r.get("device_name", String.class),
+                                                                                         r.get("device_id", UUID.class)));
+
     }
 
     public boolean connectVariable(UUID consoleId, long magistralaId, long variableId, Direction direction) {
