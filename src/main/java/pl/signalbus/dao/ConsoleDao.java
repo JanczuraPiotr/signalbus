@@ -11,7 +11,7 @@ import static org.jooq.impl.DSL.table;
 
 public interface ConsoleDao {
     Table<?> TABLE = table(name("console"));
-    Field<UUID> ID = TABLE.field(name("id"), UUID.class);
-    Field<Timestamp> CREATED_AT = TABLE.field(name("created_at"), Timestamp.class);
-    Field<Timestamp> LAST_LOGIN = TABLE.field(name("last_login"), Timestamp.class);
+    Field<UUID> ID = TABLE.field(name("console", "id"), UUID.class);
+    Field<Timestamp> CREATED_AT = TABLE.field(name("console", "created_at"), Timestamp.class);
+    Field<Timestamp> LAST_LOGIN = TABLE.field(name("console", "last_login"), Timestamp.class);
 }

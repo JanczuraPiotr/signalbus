@@ -13,11 +13,11 @@ import static org.jooq.impl.DSL.table;
 public interface DeviceDao {
 
     Table<?> TABLE = table(name("device"));
-    Field<UUID> ID = field(name("id"), UUID.class);
-    Field<String> NAME = field(name("name"), String.class);
-    Field<String> DESCRIPTION = field(name("description"), String.class);
-    Field<UUID> CONSOLE_ID = field(name("console_id"), UUID.class);
-    Field<Instant> USED_AT = field(name("used_at"), Instant.class);
+    Field<UUID> ID = field(name("device", "id"), UUID.class);
+    Field<String> NAME = field(name("device", "name"), String.class);
+    Field<String> DESCRIPTION = field(name("device", "description"), String.class);
+    Field<UUID> CONSOLE_ID = field(name("device", "console_id"), UUID.class);
+    Field<Instant> USED_AT = field(name("device", "used_at"), Instant.class);
 
     void insert(UUID consoleId, String name, String description);
 

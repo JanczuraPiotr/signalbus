@@ -69,7 +69,7 @@ class MagistralaDaoImplIT implements Note {
         var description = DSL.field(DSL.name("description"), String.class);
         var console = DSL.field(DSL.name("console_id"), UUID.class);
         var connection = new MockConnection(context -> {
-            assertTrue(context.sql().contains("where \"console_id\" = cast(? as uuid)"), context.sql());
+            assertTrue(context.sql().contains("where \"magistrala\".\"console_id\" = cast(? as uuid)"), context.sql());
             assertEquals(consoleId, context.bindings()[0]);
             var result = dsl.newResult(id, name, description, console);
             result.add(dsl.newRecord(id, name, description, console).values(1L, "bus", null, consoleId));

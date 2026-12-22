@@ -80,30 +80,23 @@ public class MagistralaDaoImpl implements MagistralaDao {
 
     @Override
     public List<Variable> findVariables(long magistralaId) {
-        return dsl.select(qualified(VariableDao.TABLE, VariableDao.ID),
-                          qualified(VariableDao.TABLE, VariableDao.TYPE),
-                          qualified(VariableDao.TABLE, VariableDao.DIRECTION),
-                          qualified(VariableDao.TABLE, VariableDao.NAME),
-                          qualified(VariableDao.TABLE, VariableDao.DESCRIPTION),
-                          qualified(VariableDao.TABLE, VariableDao.DEVICE_ID),
-                          qualified(VariableDao.TABLE, VariableDao.USED_AT))
+        return dsl.select(VariableDao.ID,
+                          VariableDao.TYPE,
+                          VariableDao.DIRECTION,
+                          VariableDao.NAME,
+                          VariableDao.DESCRIPTION,
+                          VariableDao.DEVICE_ID,
+                          VariableDao.USED_AT)
                   .from(MagistralaVariableDao.TABLE)
-                  .join(MagistralaDao.TABLE)
-                    .on(qualified(MagistralaDao.TABLE, MagistralaDao.ID)
-                                .eq(qualified(MagistralaVariableDao.TABLE, MagistralaVariableDao.MAGISTRALA_ID)))
                   .join(VariableDao.TABLE)
-                    .on(qualified(VariableDao.TABLE, VariableDao.ID)
-                                .eq(qualified(MagistralaVariableDao.TABLE, MagistralaVariableDao.VARIABLE_ID)))
+                  .on(VariableDao.ID.eq(MagistralaVariableDao.VARIABLE_ID))
                   .join(DeviceDao.TABLE)
-                    .on(qualified(DeviceDao.TABLE, DeviceDao.ID)
-                                .eq(qualified(VariableDao.TABLE, VariableDao.DEVICE_ID)))
-                  .where(qualified(MagistralaDao.TABLE, MagistralaDao.ID)
-                                 .eq(magistralaId))
-                  .orderBy(qualified(DeviceDao.TABLE, DeviceDao.NAME),
-                           qualified(VariableDao.TABLE, VariableDao.NAME),
-                           qualified(VariableDao.TABLE, VariableDao.ID))
+                  .on(DeviceDao.ID.eq(VariableDao.DEVICE_ID))
+                  .where(MagistralaVariableDao.MAGISTRALA_ID.eq(magistralaId))
+                  .orderBy(DeviceDao.NAME, VariableDao.NAME, VariableDao.ID)
                   .fetch(Records.mapping(Variable::new));
     }
+
 
 
     private static <T> Field<T> qualified(Table<?> table, Field<T> column) {

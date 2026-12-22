@@ -16,10 +16,10 @@ import static org.jooq.impl.DSL.table;
 public interface MagistralaDao {
 
     Table<?> TABLE = table(name("magistrala"));
-    Field<Long> ID = field(name("id"), Long.class);
-    Field<String> NAME = field(name("name"), String.class);
-    Field<String> DESCRIPTION = field(name("description"), String.class);
-    Field<UUID> CONSOLE_ID = field(name("console_id"), UUID.class);
+    Field<Long> ID = field(name("magistrala", "id"), Long.class);
+    Field<String> NAME = field(name("magistrala", "name"), String.class);
+    Field<String> DESCRIPTION = field(name("magistrala", "description"), String.class);
+    Field<UUID> CONSOLE_ID = field(name("magistrala", "console_id"), UUID.class);
 
     List<Magistrala> findAll(UUID consoleId);
 

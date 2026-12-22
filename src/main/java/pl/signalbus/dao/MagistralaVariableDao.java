@@ -10,8 +10,9 @@ import static org.jooq.impl.DSL.table;
 public interface MagistralaVariableDao {
 
     Table<?> TABLE = table(name("magistrala_variable"));
-    Field<Long> MAGISTRALA_ID = field(name("magistrala_id"), Long.class);
-    Field<Long> VARIABLE_ID = field(name("variable_id"), Long.class);
+    Field<Long> MAGISTRALA_ID = field(name("magistrala_variable", "magistrala_id"), Long.class);
+    Field<Long> VARIABLE_ID = field(name("magistrala_variable", "variable_id"), Long.class);
+
 
 
 }
