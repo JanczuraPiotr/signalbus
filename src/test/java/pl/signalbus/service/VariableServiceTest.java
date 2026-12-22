@@ -50,9 +50,9 @@ class VariableServiceTest {
     @Test
     void normalizesEmptyDescriptionBeforeSaving() {
         when(dao.insert(DEVICE.ID_DEFAULT, VariableType._int8_, VariableDirection.input, VARIABLE.NAME_MIN, null))
-                .thenReturn(VARIABLE.INT8_RECORD);
+                .thenReturn(VARIABLE.REC_INT8);
 
-        assertEquals(VARIABLE.INT8_RECORD,
+        assertEquals(VARIABLE.REC_INT8,
                      service.add(DEVICE.ID_DEFAULT, VariableType._int8_, VariableDirection.input, VARIABLE.NAME_MIN, ""));
         verify(dao).insert(DEVICE.ID_DEFAULT, VariableType._int8_, VariableDirection.input, VARIABLE.NAME_MIN, null);
     }
@@ -67,9 +67,9 @@ class VariableServiceTest {
 
     @Test
     void readsStoredNamesLongerThanTheRequestLimit() {
-        when(dao.findByDeviceId(DEVICE.ID_DEFAULT)).thenReturn(List.of(VARIABLE.INT8_RECORD));
+        when(dao.findByDeviceId(DEVICE.ID_DEFAULT)).thenReturn(List.of(VARIABLE.REC_INT8));
 
-        assertEquals(List.of(VARIABLE.INT8_RECORD), service.findByDeviceId(DEVICE.ID_DEFAULT));
+        assertEquals(List.of(VARIABLE.REC_INT8), service.findByDeviceId(DEVICE.ID_DEFAULT));
         verify(dao).findByDeviceId(DEVICE.ID_DEFAULT);
     }
 

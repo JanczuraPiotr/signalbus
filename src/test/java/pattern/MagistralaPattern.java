@@ -1,11 +1,8 @@
 package pattern;
 
-import pl.signalbus.dto.DeviceDTOVaadin;
 import pl.signalbus.dto.MagistralaDTOVaadin;
-import pl.signalbus.model.Device;
 import pl.signalbus.model.Magistrala;
 
-import java.time.Instant;
 import java.util.UUID;
 
 public class MagistralaPattern extends Pattern {
@@ -33,9 +30,13 @@ public class MagistralaPattern extends Pattern {
     public static final String DESCRIPTION_MAX = "x".repeat(DESCRIPTION_LENGTH_MAX);
     public static final String DESCRIPTION_ABOVE_MAX = "x".repeat(DESCRIPTION_LENGTH_ABOVE_MAX);
 
-    public static final Long ID = 1L;
+    public static final Long ID_1 = 1L;
+    public static final Long ID_2 = 2L;
+    public static final Long ID_3 = 3L;
 
-    public static final Magistrala MAGISTRALA = new Magistrala(ID, NAME_MAX, DESCRIPTION_MAX, ConsolePattern.ID);
+    public static final Magistrala REC_NULL = null;
+    public static final Magistrala REC_1 = new Magistrala(ID_1, NAME_MAX, DESCRIPTION_MAX, ConsolePattern.ID);
+    public static final Magistrala REC_2 = new Magistrala(ID_2, NAME_MIN, DESCRIPTION, ConsolePattern.ID);
 
     public static final UUID CONSOLE_ID_NULL = null;
 

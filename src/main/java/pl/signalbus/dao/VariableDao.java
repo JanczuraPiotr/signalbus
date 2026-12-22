@@ -20,6 +20,8 @@ public interface VariableDao {
     Field<Long> ID = field(name("id"), Long.class);
     Field<String> NAME = field(name("name"), String.class);
     Field<String> DESCRIPTION = field(name("description"), String.class);
+    Field<VariableType> TYPE = field(name("type"), VariableType.class);
+    Field<VariableDirection> DIRECTION = field(name("direction"), VariableDirection.class);
     Field<UUID> DEVICE_ID = field(name("device_id"), UUID.class);
     Field<Instant> USED_AT = field(name("used_at"), Instant.class);
 

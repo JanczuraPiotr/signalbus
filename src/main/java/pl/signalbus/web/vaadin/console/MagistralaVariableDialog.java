@@ -10,6 +10,7 @@ import pl.signalbus.model.MagistralaVariable;
 import pl.signalbus.model.Magistrala;
 import pl.signalbus.dao.MagistralaDaoImpl;
 import pl.signalbus.dao.MagistralaDaoImpl.Direction;
+import pl.signalbus.model.Variable;
 
 import java.util.UUID;
 
@@ -17,9 +18,9 @@ final class MagistralaVariableDialog extends Dialog {
 
     MagistralaVariableDialog(UUID consoleId, Magistrala magistrala, MagistralaDaoImpl repository, Runnable onSaved) {
         setHeaderTitle(Msg.get("action.console.magistrala.connect"));
-        ComboBox<MagistralaVariable> variable = new ComboBox<>(Msg.get("console.magistrala.variable"));
+        ComboBox<Variable> variable = new ComboBox<>(Msg.get("console.magistrala.variable"));
         variable.setItems(repository.findAvailableVariables(consoleId));
-        variable.setItemLabelGenerator(MagistralaVariable::label);
+        variable.setItemLabelGenerator(Variable::name);
         variable.setRequiredIndicatorVisible(true);
         variable.setWidthFull();
         ComboBox<Direction> direction = new ComboBox<>(Msg.get("console.magistrala.direction"));

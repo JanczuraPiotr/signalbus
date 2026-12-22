@@ -12,8 +12,8 @@ import jakarta.annotation.security.RolesAllowed;
 import org.springframework.security.core.context.SecurityContextHolder;
 import pl.signalbus.config.Msg;
 import pl.signalbus.model.Magistrala;
-import pl.signalbus.model.MagistralaVariable;
 import pl.signalbus.dao.MagistralaDaoImpl;
+import pl.signalbus.model.Variable;
 import pl.signalbus.security.UserRole;
 
 import java.util.UUID;
@@ -39,8 +39,8 @@ public class MagistralaView extends VerticalLayout implements ConsoleMenuProvide
         grid.setHeightFull();
         grid.addColumn(Magistrala::name).setHeader(Msg.get("console.magistrala.name")).setAutoWidth(true);
         grid.addColumn(Magistrala::description).setHeader(Msg.get("console.magistrala.description"));
-        grid.addColumn(magistrala -> magistrale.findVariables(consoleId, magistrala.id()).stream()
-                                               .map(MagistralaVariable::label).collect(Collectors.joining(", ")))
+        grid.addColumn(magistrala -> magistrale.findVariables(magistrala.id()).stream()
+                                               .map(Variable::name).collect(Collectors.joining(", ")))
                 .setHeader(Msg.get("console.magistrala.variables"));
         grid.addComponentColumn(magistrala -> new HorizontalLayout(
                 new Button(Msg.get("action.console.magistrala.connect"), event -> openConnectDialog(magistrala)),

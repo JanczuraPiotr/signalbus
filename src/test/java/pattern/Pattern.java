@@ -32,6 +32,7 @@ public class Pattern {
 
     public static final Instant CONSOLE__CREATE_AT = Instant.ofEpochSecond(1000L);
     public static final Instant DEVICE__USED_AT    = Instant.ofEpochSecond(1500L);
+    public static final Instant DEVICE_2__USED_AT    = Instant.ofEpochSecond(1510L);
     public static final Instant CONSOLE__LAT_LOGIN = Instant.ofEpochSecond(2000L);
 
 
@@ -52,8 +53,6 @@ public class Pattern {
 
 
 
-    // 72a51d70-5ee1-4c88-9ee8-a8b01195da12
-    // a41e9d72-8c30-4f1b-b65a-92e4d81c3705
     // f82c10b9-4e67-4a32-891d-5b7e3c2a9460
     // 6d5a3e18-2f94-4c71-a083-7e1b9d4c6259
     // c19b7f40-5a83-4e26-9d47-8a3f6c1e5092

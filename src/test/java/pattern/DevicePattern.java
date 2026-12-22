@@ -32,9 +32,12 @@ public class DevicePattern extends Pattern {
     public static final String DESCRIPTION_ABOVE_MAX = "x".repeat(DESCRIPTION_LENGTH_ABOVE_MAX);
 
     public static final UUID ID = java.util.UUID.fromString("72a51d70-5ee1-4c88-9ee8-a8b01195da12");
+    public static final UUID ID_2 = java.util.UUID.fromString("a41e9d72-8c30-4f1b-b65a-92e4d81c3705");
     public static final Instant USED_AT = DEVICE__USED_AT;
+    public static final Instant USED_AT_2 = DEVICE_2__USED_AT;
 
     public static final Device DEVICE = new Device(ID, NAME_MAX, DESCRIPTION_MAX, ConsolePattern.ID, USED_AT);
+    public static final Device DEVICE_2 = new Device(ID_2, NAME_MIN, DESCRIPTION, ConsolePattern.ID, USED_AT);
 
     public static final UUID ID_NULL = null;
     public static final Instant INSTANT_NULL = null;
