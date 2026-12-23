@@ -1,4 +1,25 @@
 package pl.signalbus.dao;
 
+import org.jooq.DSLContext;
+import org.springframework.stereotype.Repository;
+import pl.signalbus.model.Console;
+
+import java.util.UUID;
+
+@Repository
 public class ConsoleDaoImpl implements ConsoleDao {
+
+    private final DSLContext dsl;
+
+    public ConsoleDaoImpl(DSLContext dsl) {
+        this.dsl = dsl;
+    }
+
+    @Override
+    public Console console(UUID id) {
+        return dsl.select(ID, CREATED_AT, LAST_LOGIN)
+                  .from(TABLE)
+                  .where(ID.eq(id))
+                  .fetchOne(org.jooq.Records.mapping(Console::new));
+    }
 }

@@ -2,6 +2,8 @@ package pl.signalbus.dao;
 
 import org.jooq.Field;
 import org.jooq.Table;
+import pl.signalbus.model.Device;
+import pl.signalbus.orm.DeviceOrm;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -25,4 +27,5 @@ public interface DeviceDao {
 
     boolean delete(UUID consoleId, UUID id);
 
+    Device device(UUID id);
 }
