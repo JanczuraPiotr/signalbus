@@ -64,7 +64,7 @@ public class RestGlobalExceptionHandler {
         if (ex instanceof NoResourceFoundException missingResource) {
             throw missingResource;
         }
-        log.error(Msg.get("e.api.log", ex));
+        log.error(Msg.get("e.api.log", ex.getMessage()));
         String message = messageResolver.resolveMessage(ex);
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, message);
         problem.setTitle(Msg.get("e.sys"));

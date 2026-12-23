@@ -17,11 +17,14 @@ import static org.jooq.impl.DSL.table;
 public interface VariableDao {
 
     Table<?> TABLE = table(name("variable"));
-    Field<Long> ID = field(name("id"), Long.class);
-    Field<String> NAME = field(name("name"), String.class);
-    Field<String> DESCRIPTION = field(name("description"), String.class);
-    Field<UUID> DEVICE_ID = field(name("device_id"), UUID.class);
-    Field<Instant> USED_AT = field(name("used_at"), Instant.class);
+    Field<Long> ID = field(name("variable", "id"), Long.class);
+    Field<String> NAME = field(name("variable", "name"), String.class);
+    Field<String> DESCRIPTION = field(name("variable", "description"), String.class);
+    Field<VariableType> TYPE = field(name("variable", "type"), VariableType.class);
+    Field<VariableDirection> DIRECTION = field(name("variable", "direction"), VariableDirection.class);
+    Field<UUID> DEVICE_ID = field(name("variable", "device_id"), UUID.class);
+    Field<Instant> USED_AT = field(name("variable", "used_at"), Instant.class);
+
 
     List<Variable> findByDeviceId(UUID deviceId);
 

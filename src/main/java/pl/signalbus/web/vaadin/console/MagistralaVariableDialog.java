@@ -6,28 +6,31 @@ import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import pl.signalbus.config.Msg;
-import pl.signalbus.model.MagistralaVariable;
 import pl.signalbus.model.Magistrala;
-import pl.signalbus.dao.MagistralaDaoImpl;
-import pl.signalbus.dao.MagistralaDaoImpl.Direction;
+import pl.signalbus.dao.MagistralaDao;
+import pl.signalbus.model.Variable;
+import pl.signalbus.model.VariableDirection;
 
 import java.util.UUID;
 
 final class MagistralaVariableDialog extends Dialog {
 
-    MagistralaVariableDialog(UUID consoleId, Magistrala magistrala, MagistralaDaoImpl repository, Runnable onSaved) {
+    MagistralaVariableDialog(UUID consoleId, Magistrala magistrala, MagistralaDao repository, Runnable onSaved) {
         setHeaderTitle(Msg.get("action.console.magistrala.connect"));
-        ComboBox<MagistralaVariable> variable = new ComboBox<>(Msg.get("console.magistrala.variable"));
+
+        ComboBox<Variable> variable = new ComboBox<>(Msg.get("console.magistrala.variable"));
         variable.setItems(repository.findAvailableVariables(consoleId));
-        variable.setItemLabelGenerator(MagistralaVariable::label);
+        variable.setItemLabelGenerator(Variable::name);
         variable.setRequiredIndicatorVisible(true);
         variable.setWidthFull();
-        ComboBox<Direction> direction = new ComboBox<>(Msg.get("console.magistrala.direction"));
-        direction.setItems(Direction.values());
+
+        ComboBox<VariableDirection> direction = new ComboBox<>(Msg.get("console.magistrala.direction"));
+        direction.setItems(VariableDirection.values());
         direction.setItemLabelGenerator(value -> Msg.get("console.magistrala.direction." + value.name()));
         direction.setRequiredIndicatorVisible(true);
         direction.setWidthFull();
         add(new VerticalLayout(variable, direction));
+
         getFooter().add(new Button(Msg.get("action.cancel"), event -> close()),
                 new Button(Msg.get("action.save"), event -> {
                     if (variable.isEmpty() || direction.isEmpty()) {
@@ -35,7 +38,7 @@ final class MagistralaVariableDialog extends Dialog {
                         direction.setInvalid(direction.isEmpty());
                         return;
                     }
-                    if (!repository.connectVariable(consoleId, magistrala.id(), variable.getValue().id(), direction.getValue())) {
+                    if (!repository.connectVariable(consoleId, magistrala.id(), variable.getValue().id())) {
                         Notification.show(Msg.get("console.magistrala.variable.unavailable"));
                         variable.setItems(repository.findAvailableVariables(consoleId));
                         variable.clear();

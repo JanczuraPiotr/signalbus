@@ -1,6 +1,7 @@
 package pl.signalbus.dao;
 
 import org.jooq.DSLContext;
+import org.jooq.Records;
 import org.springframework.stereotype.Repository;
 import pl.signalbus.model.Device;
 
@@ -53,5 +54,14 @@ public class DeviceDaoImpl implements DeviceDao {
                   .and(CONSOLE_ID.eq(consoleId))
                   .execute() == 1;
     }
+
+    @Override
+    public Device device(UUID id) {
+        return dsl.select(ID, NAME, DESCRIPTION, CONSOLE_ID, USED_AT)
+                  .from(TABLE)
+                  .where(ID.eq(id))
+                  .fetchOne(Records.mapping(Device::new));
+    }
+
 
 }

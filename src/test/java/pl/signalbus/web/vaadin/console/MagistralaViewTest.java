@@ -16,13 +16,15 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
+import pattern.ConsolePattern;
+import pattern.MagistralaPattern;
+import pattern.MagistralaVariablePattern;
+import pattern.VariablePattern;
 import pl.signalbus.config.Msg;
-import pl.signalbus.model.Magistrala;
-import pl.signalbus.model.MagistralaVariable;
 import pl.signalbus.dao.MagistralaDaoImpl;
+import pl.signalbus.model.VariableDirection;
 import tool.Note;
 
-import java.util.UUID;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -32,16 +34,19 @@ import static org.mockito.Mockito.*;
 
 @Tag("console-view")
 class MagistralaViewTest implements Note {
+    private static class VariableP extends VariablePattern {};
+    private static class MagistralaP extends MagistralaPattern {};
+    private static class MagistralaVariableP extends MagistralaVariablePattern {};
+    private static class ConsoleP extends ConsolePattern {};
 
     private MagistralaView magistralaView;
     private MagistralaDaoImpl magistrale;
-    private final UUID consoleId = UUID.randomUUID();
 
     @BeforeEach
     void setUp() {
         MockVaadin.setup(new Routes().autoDiscoverViews("pl.signalbus"));
         SecurityContextHolder.getContext().setAuthentication(
-                new UsernamePasswordAuthenticationToken(consoleId.toString(), "password"));
+                new UsernamePasswordAuthenticationToken(ConsoleP.ID.toString(), "password"));
         magistrale = mock(MagistralaDaoImpl.class);
         magistralaView = new MagistralaView(magistrale);
         UI.getCurrent().add(magistralaView);
@@ -67,14 +72,16 @@ class MagistralaViewTest implements Note {
                                           .findFirst().orElseThrow();
         assertEquals(Msg.get("console.magistrala.title"), title.getText());
         assertTrue(magistralaView.getChildren().anyMatch(Grid.class::isInstance));
-        verify(magistrale).findAll(consoleId);
-        todo("AI");
+        verify(magistrale).findAll(ConsoleP.ID);
     }
 
     @Test
     void editorValidatesAndSaves() {
         AtomicInteger refreshes = new AtomicInteger();
-        MagistralaEditorDialog dialog = new MagistralaEditorDialog(consoleId, null, magistrale, refreshes::incrementAndGet);
+        MagistralaEditorDialog dialog = new MagistralaEditorDialog(ConsoleP.ID,
+                                                                   MagistralaP.REC_NULL,
+                                                                   magistrale,
+                                                                   refreshes::incrementAndGet);
         dialog.open();
         TextField name = (TextField) ComponentUtil.streamDescendants(dialog)
                 .filter(TextField.class::isInstance).findFirst().orElseThrow();
@@ -82,74 +89,86 @@ class MagistralaViewTest implements Note {
                 button -> button.getText().equals(Msg.get("action.console.magistrala.save"))));
         name.setValue("  ");
         save.click();
+
         assertTrue(name.isInvalid());
         verify(magistrale, never()).insert(any(), any(), any());
         name.setValue(" magistrala ");
         save.click();
-        verify(magistrale).insert(consoleId, "magistrala", null);
+        verify(magistrale).insert(ConsoleP.ID, "magistrala", null);
         assertEquals(1, refreshes.get());
     }
 
     @Test
     void editAndDeleteUseConsoleId() {
-        Magistrala item = new Magistrala(42L, "stara", null, consoleId);
         AtomicInteger refreshes = new AtomicInteger();
-        when(magistrale.update(consoleId, 42L, "nowa", null)).thenReturn(true);
-        when(magistrale.delete(consoleId, 42L)).thenReturn(true);
-        MagistralaEditorDialog editor = new MagistralaEditorDialog(consoleId, item, magistrale, refreshes::incrementAndGet);
+        when(magistrale.delete(ConsoleP.ID, MagistralaP.ID_1)).thenReturn(true);
+        MagistralaEditorDialog editor = new MagistralaEditorDialog(ConsoleP.ID,
+                                                                   MagistralaP.REC_1,
+                                                                   magistrale,
+                                                                   refreshes::incrementAndGet);
         editor.open();
         TextField name = (TextField) ComponentUtil.streamDescendants(editor)
                 .filter(TextField.class::isInstance).findFirst().orElseThrow();
-        assertEquals("stara", name.getValue());
+        assertEquals(MagistralaP.REC_1.name(), name.getValue());
         name.setValue("nowa");
         _get(Button.class, spec -> spec.withPredicate(
                 button -> button.getText().equals(Msg.get("action.console.magistrala.save")))).click();
-        verify(magistrale).update(consoleId, 42L, "nowa", null);
-        MagistralaDeletionDialog deletion = new MagistralaDeletionDialog(consoleId, item, magistrale, refreshes::incrementAndGet);
-        verify(magistrale, never()).delete(consoleId, 42L);
+        verify(magistrale).update(ConsoleP.ID,
+                                  MagistralaP.REC_1.id(),
+                                  "nowa",
+                                  MagistralaP.REC_1.description());
+        MagistralaDeletionDialog deletion = new MagistralaDeletionDialog(ConsoleP.ID,
+                                                                         MagistralaP.REC_1,
+                                                                         magistrale,
+                                                                         refreshes::incrementAndGet);
+        verify(magistrale, never()).delete(ConsoleP.ID, MagistralaP.ID_1);
         ComponentUtil.fireEvent(deletion, new ConfirmDialog.ConfirmEvent(deletion, true));
-        verify(magistrale).delete(consoleId, 42L);
+        verify(magistrale).delete(ConsoleP.ID, MagistralaP.ID_1);
         assertEquals(2, refreshes.get());
-        todo("AI");
     }
 
     @Test
-    void connectDialogValidatesAndSaves() {
-        var variable = new MagistralaVariable(7L, "temperatura", "czujnik", UUID.randomUUID());
-        when(magistrale.findAvailableVariables(consoleId)).thenReturn(List.of(variable));
-        when(magistrale.connectVariable(consoleId, 42L, 7L, MagistralaDaoImpl.Direction.input)).thenReturn(true);
+    void connectDialogValidatesAndaves() {
+        when(magistrale.findAvailableVariables(ConsoleP.ID)).thenReturn(List.of(VariableP.REC_1));
+        when(magistrale.connectVariable(ConsoleP.ID, MagistralaP.ID_1, VariableP.ID_1)).thenReturn(true);
         AtomicInteger refreshes = new AtomicInteger();
-        var dialog = new MagistralaVariableDialog(consoleId, new Magistrala(42L, "bus", null, consoleId), magistrale, refreshes::incrementAndGet);
+        var dialog = new MagistralaVariableDialog(ConsoleP.ID, MagistralaP.REC_1, magistrale, refreshes::incrementAndGet);
         dialog.open();
-        var fields = ComponentUtil.streamDescendants(dialog).filter(ComboBox.class::isInstance).map(ComboBox.class::cast).toList();
+        var fields = ComponentUtil.streamDescendants(dialog)
+                                  .filter(ComboBox.class::isInstance)
+                                  .map(ComboBox.class::cast)
+                                  .toList();
         Button save = _get(Button.class, spec -> spec.withPredicate(button -> button.getText().equals(Msg.get("action.save"))));
         save.click();
         assertTrue(fields.get(0).isInvalid());
-        verify(magistrale, never()).connectVariable(any(), anyLong(), anyLong(), any());
-        fields.get(0).setValue(variable);
-        fields.get(1).setValue(MagistralaDaoImpl.Direction.input);
+        verify(magistrale, never()).connectVariable(any(), anyLong(), anyLong());
+        //noinspection unchecked
+        fields.get(0).setValue(VariableP.REC_1);
+        //noinspection unchecked
+        fields.get(1).setValue(VariableDirection.input);
         save.click();
-        verify(magistrale).connectVariable(consoleId, 42L, 7L, MagistralaDaoImpl.Direction.input);
+        verify(magistrale).connectVariable(ConsoleP.ID, MagistralaP.ID_1, VariableP.ID_1);
         assertEquals(1, refreshes.get());
-        todo("AI");
     }
 
     @Test
     void connectDialogRefreshesWhenVariableIsNoLongerAvailable() {
-        var variable = new MagistralaVariable(7L, "temperatura", "czujnik", UUID.randomUUID());
-        when(magistrale.findAvailableVariables(consoleId)).thenReturn(List.of(variable), List.of());
+        //noinspection unchecked
+        when(magistrale.findAvailableVariables(ConsoleP.ID)).thenReturn(List.of(VariableP.REC_1), List.of());
+
         AtomicInteger refreshes = new AtomicInteger();
-        var dialog = new MagistralaVariableDialog(consoleId, new Magistrala(42L, "bus", null, consoleId), magistrale, refreshes::incrementAndGet);
+        var dialog = new MagistralaVariableDialog(ConsoleP.ID, MagistralaP.REC_2, magistrale, refreshes::incrementAndGet);
         dialog.open();
         var fields = ComponentUtil.streamDescendants(dialog).filter(ComboBox.class::isInstance).map(ComboBox.class::cast).toList();
-        fields.get(0).setValue(variable);
-        fields.get(1).setValue(MagistralaDaoImpl.Direction.output);
+        //noinspection unchecked
+        fields.get(0).setValue(VariableP.REC_1);
+        //noinspection unchecked
+        fields.get(1).setValue(VariableDirection.output);
         _get(Button.class, spec -> spec.withPredicate(button -> button.getText().equals(Msg.get("action.save")))).click();
         assertTrue(dialog.isOpened());
         assertTrue(fields.get(0).isEmpty());
         assertEquals(1, refreshes.get());
-        verify(magistrale, times(2)).findAvailableVariables(consoleId);
-        todo("AI");
+        verify(magistrale, times(2)).findAvailableVariables(ConsoleP.ID);
     }
 
     @Test

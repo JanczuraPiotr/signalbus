@@ -1,9 +1,7 @@
 package pl.signalbus.model;
 
-import java.util.UUID;
-
-public record MagistralaVariable(long id, String name, String deviceName, UUID deviceId) {
+public record MagistralaVariable(long magistrala_id, long variable_id) {
     public String label() {
-        return deviceName + " (" + deviceId + ") — " + name + " (" + id + ")";
+        return String.format("%d — %d", magistrala_id, variable_id);
     }
 }
