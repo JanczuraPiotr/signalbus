@@ -130,21 +130,24 @@ class MagistralaViewTest implements Note {
     @Test
     void connectDialogValidatesAndaves() {
         when(magistrale.findAvailableVariables(ConsoleP.ID)).thenReturn(List.of(VariableP.REC_1));
-        when(magistrale.connectVariable(ConsoleP.ID, MagistralaP.ID_1, VariableP.ID_1, VariableDirection.input)).thenReturn(true);
+        when(magistrale.connectVariable(ConsoleP.ID, MagistralaP.ID_1, VariableP.ID_1)).thenReturn(true);
         AtomicInteger refreshes = new AtomicInteger();
         var dialog = new MagistralaVariableDialog(ConsoleP.ID, MagistralaP.REC_1, magistrale, refreshes::incrementAndGet);
         dialog.open();
-        var fields = ComponentUtil.streamDescendants(dialog).filter(ComboBox.class::isInstance).map(ComboBox.class::cast).toList();
+        var fields = ComponentUtil.streamDescendants(dialog)
+                                  .filter(ComboBox.class::isInstance)
+                                  .map(ComboBox.class::cast)
+                                  .toList();
         Button save = _get(Button.class, spec -> spec.withPredicate(button -> button.getText().equals(Msg.get("action.save"))));
         save.click();
         assertTrue(fields.get(0).isInvalid());
-        verify(magistrale, never()).connectVariable(any(), anyLong(), anyLong(), any());
+        verify(magistrale, never()).connectVariable(any(), anyLong(), anyLong());
         //noinspection unchecked
         fields.get(0).setValue(VariableP.REC_1);
         //noinspection unchecked
         fields.get(1).setValue(VariableDirection.input);
         save.click();
-        verify(magistrale).connectVariable(ConsoleP.ID, MagistralaP.ID_1, VariableP.ID_1, VariableDirection.input);
+        verify(magistrale).connectVariable(ConsoleP.ID, MagistralaP.ID_1, VariableP.ID_1);
         assertEquals(1, refreshes.get());
     }
 

@@ -1,14 +1,10 @@
 package pl.signalbus.dao;
 
 import org.jooq.DSLContext;
-import org.jooq.Field;
 import org.jooq.Records;
-import org.jooq.Table;
-import org.jooq.impl.DSL;
 import org.springframework.stereotype.Repository;
 import pl.signalbus.model.Magistrala;
 import pl.signalbus.model.Variable;
-import pl.signalbus.model.VariableDirection;
 
 import java.util.List;
 import java.util.UUID;
@@ -78,7 +74,6 @@ public class MagistralaDaoImpl implements MagistralaDao {
                   .fetch(Records.mapping(Variable::new));
     }
 
-
     @Override
     public List<Variable> findVariables(long magistralaId) {
         return dsl.select(VariableDao.ID,
@@ -98,26 +93,17 @@ public class MagistralaDaoImpl implements MagistralaDao {
                   .fetch(Records.mapping(Variable::new));
     }
 
-
-
-    private static <T> Field<T> qualified(Table<?> table, Field<T> column) {
-        return DSL.field(table.getQualifiedName().append(column.getUnqualifiedName()), column.getDataType());
-    }
-
     @Override
-    public boolean connectVariable(UUID consoleId, long magistralaId, long variableId, VariableDirection direction) {
-        if (direction == null) {
-            return false;
-        }
+    public boolean connectVariable(UUID consoleId, long magistralaId, long variableId) {
         // TODO użyj JOOQ
         return dsl.execute("""
-                                   insert into magistrala_variable (variable_id, magistrala_id, direction)
-                                   select v.id, m.id, cast(? as magistrala_direction)
+                                   insert into magistrala_variable (variable_id, magistrala_id)
+                                   select v.id, m.id
                                    from variable v join device d on d.id = v.device_id
                                    join magistrala m on m.console_id = d.console_id
                                    where d.console_id = ? and m.id = ? and v.id = ?
                                    on conflict (variable_id) do nothing
-                                   """, direction.name(), consoleId, magistralaId, variableId) == 1;
+                                   """, consoleId, magistralaId, variableId) == 1;
     }
 
 }

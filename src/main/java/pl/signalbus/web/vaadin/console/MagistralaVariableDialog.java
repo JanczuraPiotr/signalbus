@@ -38,7 +38,7 @@ final class MagistralaVariableDialog extends Dialog {
                         direction.setInvalid(direction.isEmpty());
                         return;
                     }
-                    if (!repository.connectVariable(consoleId, magistrala.id(), variable.getValue().id(), direction.getValue())) {
+                    if (!repository.connectVariable(consoleId, magistrala.id(), variable.getValue().id())) {
                         Notification.show(Msg.get("console.magistrala.variable.unavailable"));
                         variable.setItems(repository.findAvailableVariables(consoleId));
                         variable.clear();
