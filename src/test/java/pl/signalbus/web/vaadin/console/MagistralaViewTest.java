@@ -21,8 +21,8 @@ import pattern.MagistralaPattern;
 import pattern.MagistralaVariablePattern;
 import pattern.VariablePattern;
 import pl.signalbus.config.Msg;
-import pl.signalbus.model.Magistrala;
 import pl.signalbus.dao.MagistralaDaoImpl;
+import pl.signalbus.model.VariableDirection;
 import tool.Note;
 
 import java.util.List;
@@ -130,7 +130,7 @@ class MagistralaViewTest implements Note {
     @Test
     void connectDialogValidatesAndaves() {
         when(magistrale.findAvailableVariables(ConsoleP.ID)).thenReturn(List.of(VariableP.REC_1));
-        when(magistrale.connectVariable(ConsoleP.ID, MagistralaP.ID_1, VariableP.ID_1, MagistralaDaoImpl.Direction.input)).thenReturn(true);
+        when(magistrale.connectVariable(ConsoleP.ID, MagistralaP.ID_1, VariableP.ID_1, VariableDirection.input)).thenReturn(true);
         AtomicInteger refreshes = new AtomicInteger();
         var dialog = new MagistralaVariableDialog(ConsoleP.ID, MagistralaP.REC_1, magistrale, refreshes::incrementAndGet);
         dialog.open();
@@ -142,9 +142,9 @@ class MagistralaViewTest implements Note {
         //noinspection unchecked
         fields.get(0).setValue(VariableP.REC_1);
         //noinspection unchecked
-        fields.get(1).setValue(MagistralaDaoImpl.Direction.input);
+        fields.get(1).setValue(VariableDirection.input);
         save.click();
-        verify(magistrale).connectVariable(ConsoleP.ID, MagistralaP.ID_1, VariableP.ID_1, MagistralaDaoImpl.Direction.input);
+        verify(magistrale).connectVariable(ConsoleP.ID, MagistralaP.ID_1, VariableP.ID_1, VariableDirection.input);
         assertEquals(1, refreshes.get());
     }
 
@@ -154,13 +154,13 @@ class MagistralaViewTest implements Note {
         when(magistrale.findAvailableVariables(ConsoleP.ID)).thenReturn(List.of(VariableP.REC_1), List.of());
 
         AtomicInteger refreshes = new AtomicInteger();
-        var dialog = new MagistralaVariableDialog(ConsoleP.ID, new Magistrala(42L, "bus", null, ConsoleP.ID), magistrale, refreshes::incrementAndGet);
+        var dialog = new MagistralaVariableDialog(ConsoleP.ID, MagistralaP.REC_2, magistrale, refreshes::incrementAndGet);
         dialog.open();
         var fields = ComponentUtil.streamDescendants(dialog).filter(ComboBox.class::isInstance).map(ComboBox.class::cast).toList();
         //noinspection unchecked
         fields.get(0).setValue(VariableP.REC_1);
         //noinspection unchecked
-        fields.get(1).setValue(MagistralaDaoImpl.Direction.output);
+        fields.get(1).setValue(VariableDirection.output);
         _get(Button.class, spec -> spec.withPredicate(button -> button.getText().equals(Msg.get("action.save")))).click();
         assertTrue(dialog.isOpened());
         assertTrue(fields.get(0).isEmpty());

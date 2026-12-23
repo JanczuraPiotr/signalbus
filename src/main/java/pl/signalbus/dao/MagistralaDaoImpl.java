@@ -8,6 +8,7 @@ import org.jooq.impl.DSL;
 import org.springframework.stereotype.Repository;
 import pl.signalbus.model.Magistrala;
 import pl.signalbus.model.Variable;
+import pl.signalbus.model.VariableDirection;
 
 import java.util.List;
 import java.util.UUID;
@@ -104,7 +105,7 @@ public class MagistralaDaoImpl implements MagistralaDao {
     }
 
     @Override
-    public boolean connectVariable(UUID consoleId, long magistralaId, long variableId, Direction direction) {
+    public boolean connectVariable(UUID consoleId, long magistralaId, long variableId, VariableDirection direction) {
         if (direction == null) {
             return false;
         }
@@ -118,7 +119,5 @@ public class MagistralaDaoImpl implements MagistralaDao {
                                    on conflict (variable_id) do nothing
                                    """, direction.name(), consoleId, magistralaId, variableId) == 1;
     }
-
-    public enum Direction {input, output}
 
 }

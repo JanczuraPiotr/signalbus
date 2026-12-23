@@ -3,8 +3,8 @@ package pl.signalbus.dao;
 import org.jooq.Field;
 import org.jooq.Table;
 import pl.signalbus.model.Magistrala;
-import pl.signalbus.model.MagistralaVariable;
 import pl.signalbus.model.Variable;
+import pl.signalbus.model.VariableDirection;
 
 import java.util.List;
 import java.util.UUID;
@@ -33,7 +33,7 @@ public interface MagistralaDao {
 
     List<Variable> findVariables(long magistralaId);
 
-    boolean connectVariable(UUID consoleId, long magistralaId, long variableId, MagistralaDaoImpl.Direction direction);
+    boolean connectVariable(UUID consoleId, long magistralaId, long variableId, VariableDirection direction);
 
 }
 

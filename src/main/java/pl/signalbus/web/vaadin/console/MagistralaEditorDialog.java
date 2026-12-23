@@ -8,13 +8,13 @@ import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
 import pl.signalbus.config.Msg;
 import pl.signalbus.model.Magistrala;
-import pl.signalbus.dao.MagistralaDaoImpl;
+import pl.signalbus.dao.MagistralaDao;
 
 import java.util.UUID;
 
 final class MagistralaEditorDialog extends Dialog {
 
-  MagistralaEditorDialog(UUID consoleId, Magistrala magistrala, MagistralaDaoImpl magistrale, Runnable onSaved) {
+  MagistralaEditorDialog(UUID consoleId, Magistrala magistrala, MagistralaDao magistrale, Runnable onSaved) {
     setHeaderTitle(Msg.get(magistrala == null ? "action.console.magistrala.add" : "action.console.magistrala.edit"));
     TextField name = new TextField(Msg.get("console.magistrala.name"));
     name.setRequiredIndicatorVisible(true);

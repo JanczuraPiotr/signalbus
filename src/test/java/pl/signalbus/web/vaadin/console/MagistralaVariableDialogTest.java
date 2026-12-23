@@ -6,6 +6,11 @@ import tool.Note;
 class MagistralaVariableDialogTest implements Note {
 
     @Test
+    void _20261223140115() {
+        todo("Wybór zmiennej na magistrali musi być powiązany z nazwą urządzenia");
+    }
+
+    @Test
     void todo() {
         todo("MagistralaVariableDialog — testy jednostkowe i integracyjne",
                 "Sprawdzić brak zmiennej lub kierunku osobno, pustą listę, anulowanie, etykiety i oba kierunki.",
