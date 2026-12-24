@@ -33,4 +33,6 @@ public interface VariableDao {
     boolean update(long id, VariableType type, VariableDirection direction, String name, String description);
 
     boolean delete(long id);
+
+    Variable variable(long id);
 }

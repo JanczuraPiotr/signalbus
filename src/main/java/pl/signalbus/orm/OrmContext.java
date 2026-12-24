@@ -9,8 +9,8 @@ import pl.signalbus.dao.VariableDao;
 @Component
 public record OrmContext(
         ConsoleDao console,
-        DeviceDao devices,
-        VariableDao variables,
+        DeviceDao device,
+        VariableDao variable,
         MagistralaDao magistrale
 ) {
 }

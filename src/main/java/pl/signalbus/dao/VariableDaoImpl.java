@@ -4,6 +4,7 @@ import org.jooq.Converter;
 import org.jooq.DSLContext;
 import org.jooq.DataType;
 import org.jooq.Field;
+import org.jooq.Records;
 import org.jooq.impl.SQLDataType;
 import org.springframework.stereotype.Repository;
 import pl.signalbus.config.Msg;
@@ -100,6 +101,14 @@ public class VariableDaoImpl implements VariableDao {
                   .where(ID.eq(id))
                   .execute() > 0;
 
+    }
+
+    @Override
+    public Variable variable(long id) {
+        return dsl.select(ID, TYPE, DIRECTION, NAME, DESCRIPTION, DEVICE_ID, USED_AT)
+                  .from(TABLE)
+                  .where(ID.eq(id))
+                  .fetchOne(Records.mapping(Variable::new));
     }
 
     private static Field<VariableDirection> directionValue(VariableDirection direction) {

@@ -38,7 +38,7 @@ public class VariableOrm {
 
     DeviceOrm device() {
         if (deviceOrm == null) {
-            deviceOrm = new DeviceOrm(ormContext.devices().device(variable.deviceId()),
+            deviceOrm = new DeviceOrm(ormContext.device().device(variable.deviceId()),
                                                                   ormContext);
         }
         return deviceOrm;
