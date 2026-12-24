@@ -3,9 +3,11 @@ package pl.signalbus.dao;
 import org.jooq.DSLContext;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.jooq.test.autoconfigure.JooqTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -29,6 +31,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @Import({DeviceDaoImpl.class, TestClockConfig.class})
 class DeviceDaoImplIT implements Note {
 
+    private final ApplicationEventPublisher publisher = Mockito.mock(ApplicationEventPublisher.class);
+
     @ServiceConnection
     static PostgreSQLContainer db = DBMock.DB;
 
@@ -47,7 +51,7 @@ class DeviceDaoImplIT implements Note {
 
         dsl.execute("INSERT INTO console (id, password) VALUES (?, ?) ON CONFLICT (id) DO NOTHING",
                     ConsolePattern.ID, ConsolePattern.password);
-        deviceDao = new DeviceDaoImpl(dsl);
+        deviceDao = new DeviceDaoImpl(dsl, publisher);
     }
 
     @Test

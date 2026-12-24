@@ -9,7 +9,6 @@ import java.util.UUID;
 public class DeviceOrm {
     private final Device device;
     private final OrmContext ormContext;
-    private Console console;
 
     DeviceOrm(Device device, OrmContext ormContext) {
         this.device = device;
@@ -29,10 +28,7 @@ public class DeviceOrm {
     }
 
     Console console() {
-        if (console == null) {
-            console = ormContext.console().console(device.consoleId());
-        }
-        return console;
+        return ormContext.console(device.consoleId());
     }
 
     Instant usedAt() {

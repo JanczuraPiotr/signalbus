@@ -5,6 +5,7 @@ import pl.signalbus.model.Console;
 import pl.signalbus.model.Device;
 import pl.signalbus.model.Variable;
 
+import java.util.List;
 import java.util.UUID;
 
 @Component
@@ -15,27 +16,33 @@ public class OrmFactory {
         this.ormContext = ormContext;
     }
 
-    public VariableOrm variableOrm(Variable variable) {
-        return new VariableOrm(variable, ormContext);
-    }
-
-    public VariableOrm variableOrm(long variableId) {
-        return new VariableOrm(ormContext.variable().variable(variableId), ormContext);
-    }
-
-    public DeviceOrm deviceOrm(Device device) {
-        return new DeviceOrm(device, ormContext);
-    }
-
-    public DeviceOrm deviceOrm(UUID deviceId) {
-        return new DeviceOrm(ormContext.device().device(deviceId), ormContext);
-    }
-
-    public ConsoleOrm consoleOrm(Console console) {
+    public ConsoleOrm console(Console console) {
         return new ConsoleOrm(console, ormContext);
     }
 
-    public ConsoleOrm consoleOrm(UUID consoleId) {
-        return new ConsoleOrm(ormContext.console().console(consoleId), ormContext);
+    public ConsoleOrm console(UUID consoleId) {
+        return new ConsoleOrm(ormContext.console(consoleId), ormContext);
     }
+
+    public DeviceOrm device(Device device) {
+        return new DeviceOrm(device, ormContext);
+    }
+
+    public DeviceOrm device(UUID deviceId) {
+        return new DeviceOrm(ormContext.device(deviceId), ormContext);
+    }
+
+    public VariableOrm variable(Variable variable) {
+        return new VariableOrm(variable, ormContext);
+    }
+
+    public VariableOrm variable(long variableId) {
+        return new VariableOrm(ormContext.variable(variableId), ormContext);
+    }
+
+    public List<VariableOrm> variableAvailableForConsole(UUID consoleId) {
+        List<Variable> variables = ormContext.magistralaDao().findAvailableVariables(consoleId);
+        return variables.stream().map(v -> new VariableOrm(v, ormContext)).toList();
+    }
+
 }

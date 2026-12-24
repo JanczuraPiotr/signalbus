@@ -5,6 +5,7 @@ import org.jooq.Table;
 import pl.signalbus.model.Console;
 
 import java.time.Instant;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.jooq.impl.DSL.field;
@@ -17,5 +18,5 @@ public interface ConsoleDao {
     Field<Instant> CREATED_AT = field(name("console", "created_at"), Instant.class);
     Field<Instant> LAST_LOGIN = field(name("console", "last_login"), Instant.class);
 
-    Console console(UUID id);
+    Optional<Console> get(UUID id);
 }

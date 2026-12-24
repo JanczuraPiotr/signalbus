@@ -6,13 +6,17 @@ import org.jooq.DataType;
 import org.jooq.Field;
 import org.jooq.Records;
 import org.jooq.impl.SQLDataType;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Repository;
 import pl.signalbus.config.Msg;
+import pl.signalbus.event.VariableDeleteEvent;
+import pl.signalbus.event.VariableUpdateEvent;
 import pl.signalbus.model.Variable;
 import pl.signalbus.model.VariableDirection;
 import pl.signalbus.model.VariableType;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.jooq.impl.DSL.field;
@@ -37,11 +41,22 @@ public class VariableDaoImpl implements VariableDao {
                     String.class, VariableDirection.class, VariableDirection::valueOf, VariableDirection::name)));
 
     private final DSLContext dsl;
+    private final ApplicationEventPublisher eventPublisher;
 
-    public VariableDaoImpl(DSLContext dsl) {
+    public VariableDaoImpl(DSLContext dsl, ApplicationEventPublisher eventPublisher) {
         this.dsl = dsl;
+        this.eventPublisher = eventPublisher;
     }
 
+    @Override
+    public Optional<Variable> get(long id) {
+        return dsl.select(ID, TYPE, DIRECTION, NAME, DESCRIPTION, DEVICE_ID, USED_AT)
+                  .from(TABLE)
+                  .where(ID.eq(id))
+                  .fetchOptional(Records.mapping(Variable::new));
+    }
+
+    @Override
     public List<Variable> findByDeviceId(UUID deviceId) {
         return dsl.select(ID, TYPE, DIRECTION, NAME, DESCRIPTION, DEVICE_ID, USED_AT)
                      .from(TABLE)
@@ -59,6 +74,7 @@ public class VariableDaoImpl implements VariableDao {
                 ;
     }
 
+    @Override
     public Variable insert(UUID deviceId, VariableType type, VariableDirection direction, String name, String description) {
         if (deviceId == null || !dsl.fetchExists(DeviceDao.TABLE, DeviceDao.ID.eq(deviceId))) {
             throw new IllegalArgumentException(Msg.get("device.e.none", deviceId));
@@ -86,29 +102,28 @@ public class VariableDaoImpl implements VariableDao {
 
     @Override
     public boolean update(long id, VariableType type, VariableDirection direction, String name, String description) {
-        return dsl.update(TABLE)
+        var r = dsl.update(TABLE)
                   .set(TYPE, enumValue(type))
                   .set(DIRECTION, directionValue(direction))
                   .set(NAME, name)
                   .set(DESCRIPTION, description)
                   .where(ID.eq(id))
                   .execute() > 0;
+        if(r) {
+            eventPublisher.publishEvent(new VariableUpdateEvent(id));
+        }
+        return r;
     }
 
     @Override
     public boolean delete(long id) {
-        return dsl.deleteFrom(TABLE)
+        var r = dsl.deleteFrom(TABLE)
                   .where(ID.eq(id))
                   .execute() > 0;
-
-    }
-
-    @Override
-    public Variable variable(long id) {
-        return dsl.select(ID, TYPE, DIRECTION, NAME, DESCRIPTION, DEVICE_ID, USED_AT)
-                  .from(TABLE)
-                  .where(ID.eq(id))
-                  .fetchOne(Records.mapping(Variable::new));
+        if (r) {
+            eventPublisher.publishEvent(new VariableDeleteEvent(id));
+        }
+        return r;
     }
 
     private static Field<VariableDirection> directionValue(VariableDirection direction) {

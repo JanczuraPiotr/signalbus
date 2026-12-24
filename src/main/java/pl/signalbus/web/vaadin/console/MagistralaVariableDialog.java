@@ -10,6 +10,8 @@ import pl.signalbus.model.Magistrala;
 import pl.signalbus.dao.MagistralaDao;
 import pl.signalbus.model.Variable;
 import pl.signalbus.model.VariableDirection;
+import pl.signalbus.orm.OrmFactory;
+import pl.signalbus.orm.VariableOrm;
 
 import java.util.UUID;
 

@@ -9,7 +9,6 @@ import java.time.Instant;
 public class VariableOrm {
     private final Variable variable;
     private final OrmContext ormContext;
-    private DeviceOrm deviceOrm;
 
     VariableOrm(Variable variable, OrmContext ormContext) {
         this.variable = variable;
@@ -37,16 +36,11 @@ public class VariableOrm {
     }
 
     DeviceOrm device() {
-        if (deviceOrm == null) {
-            deviceOrm = new DeviceOrm(ormContext.device().device(variable.deviceId()),
-                                                                  ormContext);
-        }
-        return deviceOrm;
+        return new DeviceOrm(ormContext.device(variable.deviceId()), ormContext);
     }
 
     Instant usedAt() {
         return variable.usedAt();
     }
-
 
 }

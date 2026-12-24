@@ -5,7 +5,7 @@ import java.util.UUID;
 
 public class Pattern {
     // Napisy są wiele krótsze niż dopuszczalne na produkcji. Należy pamiętać, żeby ustawić ich wartości, tak aby
-    // operacje na ich limitach nie zawracały wartości prowadzących do błędów.
+    // operacje na ich limitach nie zwracały wartości prowadzących do błędnych testów.
     public static final int DEVICE_NAME_LENGTH_MIN = 2;
     public static final int DEVICE_NAME_LENGTH_MAX = 5;
     public static final int DEVICE_DESCRIPTION_LENGTH_MAX = 5;

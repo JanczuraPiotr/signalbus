@@ -8,6 +8,7 @@ import pl.signalbus.model.VariableType;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.jooq.impl.DSL.field;
@@ -25,6 +26,7 @@ public interface VariableDao {
     Field<UUID> DEVICE_ID = field(name("variable", "device_id"), UUID.class);
     Field<Instant> USED_AT = field(name("variable", "used_at"), Instant.class);
 
+    Optional<Variable> get(long id);
 
     List<Variable> findByDeviceId(UUID deviceId);
 
@@ -34,5 +36,4 @@ public interface VariableDao {
 
     boolean delete(long id);
 
-    Variable variable(long id);
 }

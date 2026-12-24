@@ -4,6 +4,8 @@ import org.jooq.DSLContext;
 import org.springframework.stereotype.Repository;
 import pl.signalbus.model.Console;
 
+import javax.swing.text.html.Option;
+import java.util.Optional;
 import java.util.UUID;
 
 @Repository
@@ -16,10 +18,10 @@ public class ConsoleDaoImpl implements ConsoleDao {
     }
 
     @Override
-    public Console console(UUID id) {
+    public Optional<Console> get(UUID id) {
         return dsl.select(ID, CREATED_AT, LAST_LOGIN)
                   .from(TABLE)
                   .where(ID.eq(id))
-                  .fetchOne(org.jooq.Records.mapping(Console::new));
+                  .fetchOptional(org.jooq.Records.mapping(Console::new));
     }
 }

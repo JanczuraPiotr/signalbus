@@ -6,6 +6,7 @@ import pl.signalbus.model.Magistrala;
 import pl.signalbus.model.Variable;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.jooq.impl.DSL.field;
@@ -19,6 +20,8 @@ public interface MagistralaDao {
     Field<String> NAME = field(name("magistrala", "name"), String.class);
     Field<String> DESCRIPTION = field(name("magistrala", "description"), String.class);
     Field<UUID> CONSOLE_ID = field(name("magistrala", "console_id"), UUID.class);
+
+    Optional<Magistrala> get(long id);
 
     List<Magistrala> findAll(UUID consoleId);
 

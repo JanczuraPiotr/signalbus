@@ -7,9 +7,11 @@ import org.jooq.tools.jdbc.MockConnection;
 import org.jooq.tools.jdbc.MockResult;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.jooq.test.autoconfigure.JooqTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Import;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -30,6 +32,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @Testcontainers
 @Import({MagistralaDaoImpl.class, TestClockConfig.class})
 class MagistralaDaoImplIT implements Note {
+
+    private final ApplicationEventPublisher publisher = Mockito.mock(ApplicationEventPublisher.class);
 
     @ServiceConnection
     static PostgreSQLContainer postgres = DBMock.DB;
@@ -57,7 +61,7 @@ class MagistralaDaoImplIT implements Note {
             assertEquals(consoleId, context.bindings()[2]);
             return new MockResult[]{new MockResult(1, null)};
         });
-        new MagistralaDaoImpl(DSL.using(connection, SQLDialect.POSTGRES)).insert(consoleId, "bus", null);
+        new MagistralaDaoImpl(DSL.using(connection, SQLDialect.POSTGRES), publisher).insert(consoleId, "bus", null);
     }
 
     @Test
@@ -75,7 +79,7 @@ class MagistralaDaoImplIT implements Note {
             result.add(dsl.newRecord(id, name, description, console).values(1L, "bus", null, consoleId));
             return new MockResult[]{new MockResult(1, result)};
         });
-        var repository = new MagistralaDaoImpl(DSL.using(connection, SQLDialect.POSTGRES));
+        var repository = new MagistralaDaoImpl(DSL.using(connection, SQLDialect.POSTGRES), publisher);
         assertEquals(List.of(new Magistrala(1L, "bus", null, consoleId)), repository.findAll(consoleId));
     }
 
@@ -88,7 +92,7 @@ class MagistralaDaoImplIT implements Note {
             assertEquals(1L, context.bindings()[context.bindings().length - 2]);
             return new MockResult[]{new MockResult(0, null)};
         });
-        var repository = new MagistralaDaoImpl(DSL.using(connection, SQLDialect.POSTGRES));
+        var repository = new MagistralaDaoImpl(DSL.using(connection, SQLDialect.POSTGRES), publisher);
         assertFalse(repository.update(consoleId, 1L, "bus", null));
         assertFalse(repository.delete(consoleId, 1L));
     }

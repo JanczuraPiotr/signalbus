@@ -2,20 +2,35 @@ package pl.signalbus.dao;
 
 import org.jooq.DSLContext;
 import org.jooq.Records;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Repository;
+import pl.signalbus.event.MagistralaDeleteEvent;
+import pl.signalbus.event.MagistralaUpdateEvent;
 import pl.signalbus.model.Magistrala;
 import pl.signalbus.model.Variable;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 
 @Repository
 public class MagistralaDaoImpl implements MagistralaDao {
-    private final DSLContext dsl;
 
-    public MagistralaDaoImpl(DSLContext dsl) {
+    private final DSLContext dsl;
+    private final ApplicationEventPublisher eventPublisher;
+
+    public MagistralaDaoImpl(DSLContext dsl, ApplicationEventPublisher eventPublisher) {
         this.dsl = dsl;
+        this.eventPublisher = eventPublisher;
+    }
+
+    @Override
+    public Optional<Magistrala> get(long id) {
+        return dsl.select(ID, NAME, DESCRIPTION, CONSOLE_ID)
+                  .from(TABLE)
+                  .where(ID.eq(id))
+                  .fetchOptional(Records.mapping(Magistrala::new));
     }
 
     @Override
@@ -37,20 +52,28 @@ public class MagistralaDaoImpl implements MagistralaDao {
 
     @Override
     public boolean update(UUID consoleId, long id, String name, String description) {
-        return dsl.update(TABLE)
+        var r = dsl.update(TABLE)
                   .set(NAME, name)
                   .set(DESCRIPTION, description)
                   .where(ID.eq(id))
                   .and(CONSOLE_ID.eq(consoleId))
                   .execute() == 1;
+        if(r) {
+            eventPublisher.publishEvent(new MagistralaUpdateEvent(id));
+        }
+        return r;
     }
 
     @Override
     public boolean delete(UUID consoleId, long id) {
-        return dsl.deleteFrom(TABLE)
+        var r = dsl.deleteFrom(TABLE)
                   .where(ID.eq(id))
                   .and(CONSOLE_ID.eq(consoleId))
                   .execute() == 1;
+        if(r) {
+            eventPublisher.publishEvent(new MagistralaDeleteEvent(id));
+        }
+        return r;
     }
 
     @Override
