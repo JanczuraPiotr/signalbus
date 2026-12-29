@@ -1,8 +1,9 @@
 package pl.signalbus.event;
 
-import java.util.UUID;
+import pl.signalbus.model.Device;
+
 
 public record DeviceDeleteEvent(
-        UUID id
+        Device device
 ) {
 }

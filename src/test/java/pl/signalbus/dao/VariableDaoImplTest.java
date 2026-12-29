@@ -4,6 +4,7 @@ import org.jooq.DSLContext;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.jooq.test.autoconfigure.JooqTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Import;
@@ -28,6 +29,7 @@ class VariableDaoImplTest implements Note {
     @Autowired
     private TestClock testClock;
 
+    @Qualifier("VariableDaoImpl")
     @Autowired
     private VariableDao variableDao;
 

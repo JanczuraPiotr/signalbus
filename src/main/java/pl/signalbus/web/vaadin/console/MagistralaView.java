@@ -9,6 +9,7 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.HasDynamicTitle;
 import com.vaadin.flow.router.Route;
 import jakarta.annotation.security.RolesAllowed;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.security.core.context.SecurityContextHolder;
 import pl.signalbus.config.Msg;
 import pl.signalbus.model.Magistrala;
@@ -29,7 +30,7 @@ public class MagistralaView extends VerticalLayout implements ConsoleMenuProvide
     private final UUID consoleId;
     private final Grid<Magistrala> grid = new Grid<>();
 
-    public MagistralaView(MagistralaDao magistralaDao) {
+    public MagistralaView(@Qualifier("MagistralaDaoImpl") MagistralaDao magistralaDao) {
         this.magistralaDao = magistralaDao;
         this.consoleId = UUID.fromString(SecurityContextHolder.getContext().getAuthentication().getName());
         setSpacing(true);
@@ -65,7 +66,7 @@ public class MagistralaView extends VerticalLayout implements ConsoleMenuProvide
     }
 
     private void refreshGrid() {
-        grid.setItems(magistralaDao.findAll(consoleId));
+        grid.setItems(magistralaDao.findForConsole(consoleId));
     }
 
     private void openEditor(Magistrala magistrala) {

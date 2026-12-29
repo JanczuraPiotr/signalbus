@@ -32,8 +32,8 @@ public interface VariableDao {
 
     Variable insert(UUID deviceId, VariableType type, VariableDirection direction, String name, String description);
 
-    boolean update(long id, VariableType type, VariableDirection direction, String name, String description);
+    Variable update(long id, VariableType type, VariableDirection direction, String name, String description);
 
-    boolean delete(long id);
+    Variable delete(long id);
 
 }

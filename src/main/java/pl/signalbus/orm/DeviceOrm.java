@@ -1,18 +1,17 @@
 package pl.signalbus.orm;
 
-import pl.signalbus.model.Console;
 import pl.signalbus.model.Device;
 
 import java.time.Instant;
 import java.util.UUID;
 
-public class DeviceOrm {
+public class DeviceOrm extends ModelOrm {
     private final Device device;
-    private final OrmContext ormContext;
+    private final ConsoleOrm consoleOrm;
 
-    DeviceOrm(Device device, OrmContext ormContext) {
+    DeviceOrm(Device device, ConsoleOrm consoleOrm) {
         this.device = device;
-        this.ormContext = ormContext;
+        this.consoleOrm = consoleOrm;
     }
 
     UUID id() {
@@ -27,12 +26,15 @@ public class DeviceOrm {
         return device.description();
     }
 
-    Console console() {
-        return ormContext.console(device.consoleId());
+    ConsoleOrm console() {
+        return consoleOrm;
     }
 
     Instant usedAt() {
         return device.usedAt();
     }
 
+    @Override
+    void invalidate() {
+    }
 }

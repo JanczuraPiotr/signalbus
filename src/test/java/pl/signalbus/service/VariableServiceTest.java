@@ -14,10 +14,9 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -137,19 +136,46 @@ class VariableServiceTest {
 
     @Test
     void delegatesUpdateAndDeleteResults() {
-        when(dao.update(1, VariableType._int16_, VariableDirection.input, VARIABLE.NAME_MIN, null)).thenReturn(true);
-        when(dao.update(2, VariableType._int16_, VariableDirection.input, VARIABLE.NAME_MIN, null)).thenReturn(false);
-        when(dao.delete(1)).thenReturn(true);
-        when(dao.delete(2)).thenReturn(false);
+        when(dao.update(VARIABLE.ID_1,
+                        VARIABLE.REC_1.type(),
+                        VARIABLE.REC_1.direction(),
+                        VARIABLE.REC_1.name(),
+                        null)
+        ).thenReturn(VARIABLE.REC_1);
 
-        assertTrue(service.update(1, VariableType._int16_, VariableDirection.input, VARIABLE.NAME_MIN, null));
-        assertFalse(service.update(2, VariableType._int16_, VariableDirection.input, VARIABLE.NAME_MIN, null));
-        assertTrue(service.delete(1));
-        assertFalse(service.delete(2));
-        verify(dao).update(1, VariableType._int16_, VariableDirection.input, VARIABLE.NAME_MIN, null);
-        verify(dao).update(2, VariableType._int16_, VariableDirection.input, VARIABLE.NAME_MIN, null);
-        verify(dao).delete(1);
-        verify(dao).delete(2);
+        when(dao.update(VARIABLE.ID_2,
+                        VARIABLE.REC_2.type(),
+                        VARIABLE.REC_2.direction(),
+                        VARIABLE.REC_2.name(),
+                        null)).thenReturn(null);
+
+        when(dao.delete(VARIABLE.ID_1)).thenReturn(VARIABLE.REC_1);
+        when(dao.delete(VARIABLE.ID_2)).thenReturn(null);
+
+        assertEquals(VARIABLE.REC_1, service.update(VARIABLE.ID_1,
+                                                    VARIABLE.REC_1.type(),
+                                                    VARIABLE.REC_1.direction(),
+                                                    VARIABLE.REC_1.name(),
+                                                    null));
+        assertNull(service.update(VARIABLE.ID_2,
+                                  VARIABLE.REC_2.type(),
+                                  VARIABLE.REC_2.direction(),
+                                  VARIABLE.REC_2.name(),
+                                  null));
+        assertEquals(VARIABLE.REC_1, service.delete(VARIABLE.ID_1));
+        assertNull(service.delete(VARIABLE.ID_2));
+        verify(dao).update(VARIABLE.ID_1,
+                           VARIABLE.REC_1.type(),
+                           VARIABLE.REC_1.direction(),
+                           VARIABLE.REC_1.name(),
+                           null);
+        verify(dao).update(VARIABLE.ID_2,
+                           VARIABLE.REC_2.type(),
+                           VARIABLE.REC_2.direction(),
+                           VARIABLE.REC_2.name(),
+                           null);
+        verify(dao).delete(VARIABLE.ID_1);
+        verify(dao).delete(VARIABLE.ID_2);
     }
 
     @Test

@@ -3,11 +3,13 @@ package pl.signalbus.config;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import pl.signalbus.orm.OrmContext;
 import tool.Note;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
+@MockitoBean(types = OrmContext.class)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class StartupConfigLoggerTest implements Note {
 

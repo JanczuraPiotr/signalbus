@@ -3,13 +3,21 @@ main {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: safe center;
 
     .apla {
         background-color: var(--apla-color-bg);
     }
 
     form {
+        [role="alert"] {
+            background: var(--color-soft-red);
+            color: #861b1b;
+            padding: 1rem;
+            border-left: 4px solid currentColor;
+            font-weight: 600;
+        }
+
         margin: 10px;
         padding: 20px;
 

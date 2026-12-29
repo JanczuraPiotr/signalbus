@@ -18,7 +18,7 @@ final class MagistralaDeletionDialog extends ConfirmDialog {
     setConfirmText(Msg.get("action.console.magistrala.delete"));
     setConfirmButtonTheme("error primary");
     addConfirmListener(event -> {
-      if (!magistrale.delete(consoleId, magistrala.id())) {
+      if (magistrale.delete(magistrala.id()) != null) {
         Notification.show(Msg.get("console.magistrala.missing"));
       }
       onDeleted.run();

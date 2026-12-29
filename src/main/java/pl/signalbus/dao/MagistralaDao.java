@@ -23,13 +23,15 @@ public interface MagistralaDao {
 
     Optional<Magistrala> get(long id);
 
-    List<Magistrala> findAll(UUID consoleId);
+    List<Magistrala> findForConsole(UUID consoleId);
 
-    void insert(UUID consoleId, String name, String description);
+    Magistrala insert(UUID consoleId, String name, String description);
 
-    boolean update(UUID consoleId, long id, String name, String description);
+    Magistrala update(Magistrala magistrala);
 
-    boolean delete(UUID consoleId, long id);
+    Magistrala update(long id, String name, String description, UUID consoleId);
+
+    Magistrala delete(long id);
 
     List<Variable> findAvailableVariables(UUID consoleId);
 

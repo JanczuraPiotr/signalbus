@@ -221,6 +221,11 @@ public class SecurityConfig {
         PanelLoginDetails(HttpServletRequest request) {
             super(request);
 
+            String panel = request.getParameter("panel");
+            if ("console".equals(panel) || "admin".equals(panel)) {
+                requiredRole = "admin".equals(panel) ? UserRole.ROLE_ADMIN : UserRole.ROLE_CONSOLE;
+                return;
+            }
             var saved = new HttpSessionRequestCache().getRequest(request, DUMMY_RESPONSE);
             String path = saved == null ? "" : java.net.URI.create(saved.getRedirectUrl()).getPath();
             String contextPath = request.getContextPath();

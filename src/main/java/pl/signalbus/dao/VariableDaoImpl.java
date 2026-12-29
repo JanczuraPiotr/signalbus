@@ -6,11 +6,8 @@ import org.jooq.DataType;
 import org.jooq.Field;
 import org.jooq.Records;
 import org.jooq.impl.SQLDataType;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Repository;
 import pl.signalbus.config.Msg;
-import pl.signalbus.event.VariableDeleteEvent;
-import pl.signalbus.event.VariableUpdateEvent;
 import pl.signalbus.model.Variable;
 import pl.signalbus.model.VariableDirection;
 import pl.signalbus.model.VariableType;
@@ -23,7 +20,7 @@ import static org.jooq.impl.DSL.field;
 import static org.jooq.impl.DSL.name;
 import static org.jooq.impl.DSL.val;
 
-@Repository
+@Repository("VariableDaoImpl")
 public class VariableDaoImpl implements VariableDao {
 
     private static final DataType<VariableType> VARIABLE_TYPE_DATA_TYPE = SQLDataType.VARCHAR.asConvertedDataType(
@@ -41,11 +38,9 @@ public class VariableDaoImpl implements VariableDao {
                     String.class, VariableDirection.class, VariableDirection::valueOf, VariableDirection::name)));
 
     private final DSLContext dsl;
-    private final ApplicationEventPublisher eventPublisher;
 
-    public VariableDaoImpl(DSLContext dsl, ApplicationEventPublisher eventPublisher) {
+    public VariableDaoImpl(DSLContext dsl) {
         this.dsl = dsl;
-        this.eventPublisher = eventPublisher;
     }
 
     @Override
@@ -101,29 +96,23 @@ public class VariableDaoImpl implements VariableDao {
     }
 
     @Override
-    public boolean update(long id, VariableType type, VariableDirection direction, String name, String description) {
-        var r = dsl.update(TABLE)
+    public Variable update(long id, VariableType type, VariableDirection direction, String name, String description) {
+        return dsl.update(TABLE)
                   .set(TYPE, enumValue(type))
                   .set(DIRECTION, directionValue(direction))
                   .set(NAME, name)
                   .set(DESCRIPTION, description)
                   .where(ID.eq(id))
-                  .execute() > 0;
-        if(r) {
-            eventPublisher.publishEvent(new VariableUpdateEvent(id));
-        }
-        return r;
+                  .returningResult(ID, TYPE, DIRECTION, NAME, DESCRIPTION, DEVICE_ID, USED_AT)
+                  .fetchOne(Records.mapping(Variable::new));
     }
 
     @Override
-    public boolean delete(long id) {
-        var r = dsl.deleteFrom(TABLE)
+    public Variable delete(long id) {
+        return dsl.deleteFrom(TABLE)
                   .where(ID.eq(id))
-                  .execute() > 0;
-        if (r) {
-            eventPublisher.publishEvent(new VariableDeleteEvent(id));
-        }
-        return r;
+                  .returningResult(ID, TYPE, DIRECTION, NAME, DESCRIPTION, DEVICE_ID, USED_AT)
+                  .fetchOne(Records.mapping(Variable::new));
     }
 
     private static Field<VariableDirection> directionValue(VariableDirection direction) {

@@ -2,13 +2,14 @@ package pl.signalbus.service;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import pl.signalbus.config.Msg;
 import pl.signalbus.config.SignalbusProperties;
+import pl.signalbus.dao.VariableDao;
 import pl.signalbus.model.Variable;
 import pl.signalbus.model.VariableDirection;
 import pl.signalbus.model.VariableType;
-import pl.signalbus.dao.VariableDaoImpl;
 import pl.signalbus.service.request.VariableRequest;
 
 import java.util.List;
@@ -18,10 +19,10 @@ import java.util.UUID;
 public class VariableServiceImpl implements  VariableService {
     private static final Logger log = LoggerFactory.getLogger(VariableServiceImpl.class);
 
-    private final VariableDaoImpl repository;
+    private final VariableDao repository;
     private final SignalbusProperties.Variable properties;
 
-    public VariableServiceImpl(VariableDaoImpl repository, SignalbusProperties properties) {
+    public VariableServiceImpl(@Qualifier("variableOrmDaoImpl") VariableDao repository, SignalbusProperties properties) {
         this.repository = repository;
         this.properties = properties.variable();
     }
@@ -56,7 +57,7 @@ public class VariableServiceImpl implements  VariableService {
     }
 
     @Override
-    public boolean update(long id, VariableType type, VariableDirection direction, String name, String description) {
+    public Variable update(long id, VariableType type, VariableDirection direction, String name, String description) {
         log.info("↑ update({}, {}, {}, direction={})", id, type, name, direction);
 
         VariableRequest request = VariableRequest.create(type, direction, name, description, properties);
@@ -67,7 +68,7 @@ public class VariableServiceImpl implements  VariableService {
     }
 
     @Override
-    public boolean delete(long id) {
+    public Variable delete(long id) {
         log.info("↑ delete(long: {})", id);
 
         var ret = repository.delete(id);

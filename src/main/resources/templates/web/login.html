@@ -28,7 +28,7 @@
         <form th:action="@{/login}" method="post">
             <h1>[[#{login.title}]]</h1>
 
-            <p th:if="${param.error}">[[#{login.error}]]</p>
+            <p role="alert" tabindex="-1" autofocus th:if="${param.error}">[[#{login.error}]]</p>
             <p th:if="${param.logout}">[[#{login.logout}]]</p>
 
             <label>

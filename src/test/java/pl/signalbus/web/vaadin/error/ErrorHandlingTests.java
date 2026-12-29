@@ -8,14 +8,17 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import pl.signalbus.SignalbusApplication;
-
+import pl.signalbus.orm.OrmContext;
 import tool.Note;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+
 @Tag("integration")
 @Tag("vaadin")
+@MockitoBean(types = OrmContext.class)
 @SpringBootTest(classes = SignalbusApplication.class)
 public class ErrorHandlingTests implements Note {
 

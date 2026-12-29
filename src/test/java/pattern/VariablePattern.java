@@ -40,13 +40,13 @@ public class VariablePattern extends Pattern {
     public static final long ID_INT32 = AUTO_INCREMENT_VARIABLE_FIRST +6;
     public static final long ID_UINT32 = AUTO_INCREMENT_VARIABLE_FIRST +7;
 
-    public static final String NAME_BIT = "name bit";
-    public static final String NAME_INT8 = "name int8";
-    public static final String NAME_UINT8 = "name uint8";
-    public static final String NAME_INT16 = "name int16";
-    public static final String NAME_UINT16 = "name uint16";
-    public static final String NAME_INT32 = "name int32";
-    public static final String NAME_UINT32 = "name uint32";
+    public static final String NAME_BIT = "bit";
+    public static final String NAME_INT8 = "int8";
+    public static final String NAME_UINT8 = "uint8";
+    public static final String NAME_INT16 = "int16";
+    public static final String NAME_UINT16 = "uint16";
+    public static final String NAME_INT32 = "int32";
+    public static final String NAME_UINT32 = "uint32";
 
     public static final String DESCRIPTION_BIT = "name bit";
     public static final String DESCRIPTION_INT8 = "name int8";
@@ -71,7 +71,7 @@ public class VariablePattern extends Pattern {
 
     public static final Variable REC_INT8 = new Variable(ID_INT8,
                                                          VariableType._int8_,
-                                                         VariableDirection.input,
+                                                         VariableDirection.output,
                                                          NAME_INT8,
                                                          DESCRIPTION_INT8,
                                                          DevicePattern.ID_DEFAULT,
@@ -91,7 +91,7 @@ public class VariablePattern extends Pattern {
 
     public static final Variable REC_INT16 = new Variable(ID_INT16,
                                                           VariableType._int16_,
-                                                          VariableDirection.input,
+                                                          VariableDirection.output,
                                                           NAME_INT16,
                                                           DESCRIPTION_INT16,
                                                           DevicePattern.ID_DEFAULT,

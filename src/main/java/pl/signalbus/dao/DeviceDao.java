@@ -24,12 +24,12 @@ public interface DeviceDao {
 
     Optional<Device> get(UUID id);
 
-    List<Device> findAll(UUID consoleId);
+    List<Device> findForConsole(UUID consoleId);
 
-    void insert(UUID consoleId, String name, String description);
+    Device insert(UUID consoleId, String name, String description);
 
-    boolean update(UUID consoleId, UUID id, String name, String description);
+    Device update(UUID id, String name, String description);
 
-    boolean delete(UUID consoleId, UUID id);
+    Device delete(UUID id);
 
 }

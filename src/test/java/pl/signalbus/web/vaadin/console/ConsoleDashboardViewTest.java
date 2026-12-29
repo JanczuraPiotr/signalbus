@@ -1,10 +1,7 @@
 package pl.signalbus.web.vaadin.console;
 
-import com.github.mvysny.kaributesting.v10.MockVaadin;
-import com.github.mvysny.kaributesting.v10.Routes;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.markdown.Markdown;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -23,14 +20,7 @@ class ConsoleDashboardViewTest implements Note {
 
     @BeforeEach
     void setUp() {
-        MockVaadin.setup(new Routes().autoDiscoverViews("pl.signalbus"));
-
         consoleDashboardView = new ConsoleDashboardView();
-    }
-
-    @AfterEach
-    void tearDown() {
-        MockVaadin.tearDown();
     }
 
     @Test

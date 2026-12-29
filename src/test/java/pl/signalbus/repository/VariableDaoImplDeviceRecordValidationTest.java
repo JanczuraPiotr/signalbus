@@ -21,12 +21,10 @@ import static org.mockito.Mockito.verifyNoMoreInteractions;
 
 class VariableDaoImplDeviceRecordValidationTest implements Note {
 
-    private final ApplicationEventPublisher publisher = Mockito.mock(ApplicationEventPublisher.class);
-
     @Test
     void rejectsUnknownDeviceBeforeInserting() {
         var database = mock(DSLContext.class);
-        var repository = new VariableDaoImpl(database, publisher);
+        var repository = new VariableDaoImpl(database);
 
         var exception = assertThrows(IllegalArgumentException.class,
                 () -> repository.insert(DevicePattern.ID_UNKNOWN,
@@ -43,7 +41,7 @@ class VariableDaoImplDeviceRecordValidationTest implements Note {
     @Test
     void rejectsNullDeviceBeforeAccessingDatabase() {
         var database = mock(DSLContext.class);
-        var repository = new VariableDaoImpl(database, publisher);
+        var repository = new VariableDaoImpl(database);
 
         assertThrows(IllegalArgumentException.class,
                 () -> repository.insert(DevicePattern.ID_NULL,

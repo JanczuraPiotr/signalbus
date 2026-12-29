@@ -6,13 +6,14 @@ import pl.signalbus.model.VariableType;
 
 import java.time.Instant;
 
-public class VariableOrm {
-    private final Variable variable;
-    private final OrmContext ormContext;
+public class VariableOrm extends ModelOrm {
 
-    VariableOrm(Variable variable, OrmContext ormContext) {
+    private final Variable variable;
+    private final DeviceOrm deviceOrm;
+
+    VariableOrm(Variable variable, DeviceOrm deviceOrm) {
         this.variable = variable;
-        this.ormContext = ormContext;
+        this.deviceOrm = deviceOrm;
     }
 
     long id() {
@@ -36,11 +37,14 @@ public class VariableOrm {
     }
 
     DeviceOrm device() {
-        return new DeviceOrm(ormContext.device(variable.deviceId()), ormContext);
+        return deviceOrm;
     }
 
     Instant usedAt() {
         return variable.usedAt();
     }
 
+    @Override
+    void invalidate() {
+    }
 }

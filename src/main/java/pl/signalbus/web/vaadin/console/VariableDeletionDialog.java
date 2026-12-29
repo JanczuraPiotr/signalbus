@@ -16,7 +16,7 @@ final class VariableDeletionDialog extends ConfirmDialog {
     setConfirmText(Msg.get("action.console.variable.delete"));
     setConfirmButtonTheme("error primary");
     addConfirmListener(event -> {
-      if (!variables.delete(variable.id())) {
+      if (variables.delete(variable.id()) != null) {
         Notification.show(Msg.get("console.variable.missing"));
       }
       onDeleted.run();

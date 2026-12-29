@@ -14,6 +14,7 @@ import org.springframework.web.context.WebApplicationContext;
 
 import java.util.UUID;
 
+import pl.signalbus.orm.OrmContext;
 import tool.Note;
 
 import static org.jooq.impl.DSL.*;
@@ -28,6 +29,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 
+@MockitoBean(types = OrmContext.class)
 @SpringBootTest(properties = {"spring.security.user.name=admin", "spring.security.user.password=password"})
 class PanelLoginIntegrationTests implements Note {
     private static final UUID CONSOLE_ID = UUID.fromString("72a51d70-5ee1-4c88-9ee8-a8b01195da12");

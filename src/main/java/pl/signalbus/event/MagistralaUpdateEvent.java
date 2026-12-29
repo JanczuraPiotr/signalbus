@@ -1,8 +1,8 @@
 package pl.signalbus.event;
 
-import java.util.UUID;
+import pl.signalbus.model.Magistrala;
 
 public record MagistralaUpdateEvent(
-        long id
+        Magistrala magistrala
 ) {
 }

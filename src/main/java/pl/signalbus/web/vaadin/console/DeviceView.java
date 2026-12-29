@@ -10,11 +10,12 @@ import com.vaadin.flow.router.HasDynamicTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.data.provider.hierarchy.TreeData;
 import jakarta.annotation.security.RolesAllowed;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.security.core.context.SecurityContextHolder;
 import pl.signalbus.config.Msg;
+import pl.signalbus.dao.DeviceDao;
 import pl.signalbus.model.Device;
 import pl.signalbus.model.Variable;
-import pl.signalbus.dao.DeviceDaoImpl;
 import pl.signalbus.security.UserRole;
 import pl.signalbus.service.VariableServiceImpl;
 
@@ -25,12 +26,12 @@ import java.util.UUID;
 @RolesAllowed(UserRole.CONSOLE)
 public class DeviceView extends VerticalLayout implements ConsoleMenuProvider, HasDynamicTitle {
 
-  private final DeviceDaoImpl devices;
+  private final DeviceDao devices;
   private final VariableServiceImpl variables;
   private final UUID consoleId;
   private final TreeGrid<Object> grid = new TreeGrid<>();
 
-  public DeviceView(DeviceDaoImpl devices, VariableServiceImpl variables) {
+  public DeviceView(@Qualifier("DeviceDaoImpl") DeviceDao devices, VariableServiceImpl variables) {
     this.devices = devices;
     this.variables = variables;
     this.consoleId = UUID.fromString(SecurityContextHolder.getContext().getAuthentication().getName());
@@ -77,7 +78,7 @@ public class DeviceView extends VerticalLayout implements ConsoleMenuProvider, H
 
   private void refreshGrid() {
     TreeData<Object> data = new TreeData<>();
-    for (Device deviceRecord : devices.findAll(consoleId)) {
+    for (Device deviceRecord : devices.findForConsole(consoleId)) {
       data.addItem(null, deviceRecord);
       variables.findByDeviceId(deviceRecord.id())
           .forEach(variable -> data.addItem(deviceRecord, variable));
@@ -115,6 +116,6 @@ public class DeviceView extends VerticalLayout implements ConsoleMenuProvider, H
   }
 
   private void confirmDeletion(Device deviceRecord) {
-    new DeviceDeletionDialog(consoleId, deviceRecord, devices, this::refreshGrid).open();
+    new DeviceDeletionDialog(deviceRecord, devices, this::refreshGrid).open();
   }
 }

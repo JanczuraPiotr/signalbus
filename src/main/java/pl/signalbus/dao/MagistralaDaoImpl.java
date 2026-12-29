@@ -2,10 +2,7 @@ package pl.signalbus.dao;
 
 import org.jooq.DSLContext;
 import org.jooq.Records;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Repository;
-import pl.signalbus.event.MagistralaDeleteEvent;
-import pl.signalbus.event.MagistralaUpdateEvent;
 import pl.signalbus.model.Magistrala;
 import pl.signalbus.model.Variable;
 
@@ -14,15 +11,13 @@ import java.util.Optional;
 import java.util.UUID;
 
 
-@Repository
+@Repository("MagistralaDaoImpl")
 public class MagistralaDaoImpl implements MagistralaDao {
 
     private final DSLContext dsl;
-    private final ApplicationEventPublisher eventPublisher;
 
-    public MagistralaDaoImpl(DSLContext dsl, ApplicationEventPublisher eventPublisher) {
+    public MagistralaDaoImpl(DSLContext dsl) {
         this.dsl = dsl;
-        this.eventPublisher = eventPublisher;
     }
 
     @Override
@@ -34,46 +29,44 @@ public class MagistralaDaoImpl implements MagistralaDao {
     }
 
     @Override
-    public List<Magistrala> findAll(UUID consoleId) {
+    public List<Magistrala> findForConsole(UUID consoleId) {
         return dsl.select(ID, NAME, DESCRIPTION, CONSOLE_ID)
                   .from(TABLE)
                   .where(CONSOLE_ID.eq(consoleId))
                   .orderBy(NAME, ID)
-                  .fetch(record -> new Magistrala(record.value1(), record.value2(), record.value3(), record.value4()));
+                  .fetch(Records.mapping(Magistrala::new));
     }
 
     @Override
-    public void insert(UUID consoleId, String name, String description) {
-        dsl.insertInto(TABLE, NAME, DESCRIPTION, CONSOLE_ID)
+    public Magistrala insert(UUID consoleId, String name, String description) {
+        return dsl.insertInto(TABLE, NAME, DESCRIPTION, CONSOLE_ID)
            .values(name, description, consoleId)
-           .execute()
-        ;
+           .returningResult(ID, NAME, DESCRIPTION, CONSOLE_ID)
+           .fetchOne(Records.mapping(Magistrala::new));
     }
 
     @Override
-    public boolean update(UUID consoleId, long id, String name, String description) {
-        var r = dsl.update(TABLE)
+    public Magistrala update(Magistrala magistrala) {
+        return update(magistrala.id(), magistrala.name(), magistrala.description(), magistrala.consoleId());
+    }
+
+    @Override
+    public Magistrala update(long id, String name, String description, UUID consoleId) {
+        return dsl.update(TABLE)
                   .set(NAME, name)
                   .set(DESCRIPTION, description)
+                  .set(CONSOLE_ID, consoleId)
                   .where(ID.eq(id))
-                  .and(CONSOLE_ID.eq(consoleId))
-                  .execute() == 1;
-        if(r) {
-            eventPublisher.publishEvent(new MagistralaUpdateEvent(id));
-        }
-        return r;
+                  .returningResult(ID, NAME, DESCRIPTION, CONSOLE_ID)
+                  .fetchOne(Records.mapping(Magistrala::new));
     }
 
     @Override
-    public boolean delete(UUID consoleId, long id) {
-        var r = dsl.deleteFrom(TABLE)
+    public Magistrala delete(long id) {
+        return dsl.deleteFrom(TABLE)
                   .where(ID.eq(id))
-                  .and(CONSOLE_ID.eq(consoleId))
-                  .execute() == 1;
-        if(r) {
-            eventPublisher.publishEvent(new MagistralaDeleteEvent(id));
-        }
-        return r;
+                  .returningResult(ID, NAME, DESCRIPTION, CONSOLE_ID)
+                  .fetchOne(Records.mapping(Magistrala::new));
     }
 
     @Override

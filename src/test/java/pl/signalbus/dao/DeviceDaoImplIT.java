@@ -51,7 +51,7 @@ class DeviceDaoImplIT implements Note {
 
         dsl.execute("INSERT INTO console (id, password) VALUES (?, ?) ON CONFLICT (id) DO NOTHING",
                     ConsolePattern.ID, ConsolePattern.password);
-        deviceDao = new DeviceDaoImpl(dsl, publisher);
+        deviceDao = new DeviceDaoImpl(dsl);
     }
 
     @Test

@@ -1,5 +1,8 @@
 package pl.signalbus.orm;
 
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -8,6 +11,7 @@ import pl.signalbus.dao.ConsoleDao;
 import pl.signalbus.dao.DeviceDao;
 import pl.signalbus.dao.MagistralaDao;
 import pl.signalbus.dao.VariableDao;
+import pl.signalbus.event.ConsoleLogoutEvent;
 import pl.signalbus.event.DeviceDeleteEvent;
 import pl.signalbus.event.DeviceUpdateEvent;
 import pl.signalbus.event.MagistralaDeleteEvent;
@@ -15,22 +19,55 @@ import pl.signalbus.event.MagistralaUpdateEvent;
 import pl.signalbus.event.VariableDeleteEvent;
 import pl.signalbus.event.VariableUpdateEvent;
 import pl.signalbus.exception.RecordNotFoundException;
-import pl.signalbus.model.Console;
-import pl.signalbus.model.Device;
-import pl.signalbus.model.Magistrala;
-import pl.signalbus.model.Variable;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.Comparator;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 
 @Component
 public class OrmContext {
-    private record CacheEntry<T>(T value, Instant cachedAt) { }
+
+    @PostConstruct
+    void registerContext() {
+        ModelOrm.registerContext(this);
+    }
+
+    @PreDestroy
+    void unregisterContext() {
+        ModelOrm.unregisterContext(this);
+    }
+
+    private static final class CacheEntry<T> {
+        private final T value;
+        private final AtomicReference<Instant> lastAccessedAt;
+
+        private CacheEntry(T value, Instant now) {
+            this.value = value;
+            this.lastAccessedAt = new AtomicReference<>(now);
+        }
+
+        private T value() {
+            return value;
+        }
+
+        private AtomicReference<Instant> cachedAt() {
+            return lastAccessedAt;
+        }
+
+        private void touch(Instant now) {
+            lastAccessedAt.set(now);
+        }
+
+        private boolean isExpired(Instant now, Duration ttl) {
+            return Duration.between(lastAccessedAt.get(), now).compareTo(ttl) > 0;
+        }
+    }
 
     private static final String CACHE_TTL_SECONDS = "${signalbus.orm.cache-ttl-sec:3600}";
     private static final String MAX_ELEMENTS_IN_CACHE = "${signalbus.orm.max-elements-in-cache:1000}";
@@ -43,15 +80,18 @@ public class OrmContext {
     private final VariableDao variableDao;
     private final MagistralaDao magistralaDao;
 
-    private final Map<UUID, CacheEntry<Console>> consoleMap = new ConcurrentHashMap<>();
-    private final Map<UUID, CacheEntry<Device>> deviceMap = new ConcurrentHashMap<>();
-    private final Map<Long, CacheEntry<Variable>> variableMap = new ConcurrentHashMap<>();
-    private final Map<Long, CacheEntry<Magistrala>> magistralaMap = new ConcurrentHashMap<>();
+    private final Map<UUID, CacheEntry<ConsoleOrm>> consoleMap = new ConcurrentHashMap<>();
+    private final Map<UUID, CacheEntry<DeviceOrm>> deviceMap = new ConcurrentHashMap<>();
+    private final Map<Long, CacheEntry<VariableOrm>> variableMap = new ConcurrentHashMap<>();
+    private final Map<Long, CacheEntry<MagistralaOrm>> magistralaMap = new ConcurrentHashMap<>();
 
-    public OrmContext(ConsoleDao console,
-                      DeviceDao deviceDao,
-                      VariableDao variableDao,
-                      MagistralaDao magistralaDao,
+    private final Map<UUID, List<UUID>> consoleDevice = new ConcurrentHashMap<>();
+    private final Map<UUID, List<UUID>> consoleMagistrala = new ConcurrentHashMap<>();
+
+    public OrmContext(@Qualifier("consoleOrmDaoImpl") ConsoleDao console,
+                      @Qualifier("deviceOrmDaoImpl") DeviceDao deviceDao,
+                      @Qualifier("variableOrmDaoImpl") VariableDao variableDao,
+                      @Qualifier("magistralaOrmDaoImpl") MagistralaDao magistralaDao,
                       @Value(CACHE_TTL_SECONDS) long cacheTtlSec,
                       @Value(MAX_ELEMENTS_IN_CACHE) int maxElementsInCache) {
         this.cacheTtl = Duration.ofSeconds(cacheTtlSec);
@@ -62,13 +102,74 @@ public class OrmContext {
         this.maxElementsInCache = maxElementsInCache;
     }
 
+    public ConsoleOrm console(UUID id) {
+        if (!consoleMap.containsKey(id)) {
+
+            var r = consoleDao.get(id)
+                         .map(console -> new ConsoleOrm(console))
+                         .orElseThrow(() -> new RecordNotFoundException("console", id));
+            consoleMap.put(id, new CacheEntry<>(r, Instant.now()));
+            return r;
+        }
+
+        return consoleMap.get(id).value();
+    }
+
+    public void invalidateConsole(UUID id) {
+        var consoleOrm = consoleMap.remove(id);
+        if (consoleOrm != null) {
+            consoleOrm.value().invalidate();
+        }
+    }
+
+    public List<UUID> deviceForConsole(ConsoleOrm console) {
+        var now = Instant.now();
+        return deviceDao.findForConsole(console.id()).stream()
+                .map(row -> {
+                    var orm = new DeviceOrm(row, console);
+                    deviceMap.put(orm.id(), new CacheEntry<>(orm, now));
+                    return orm.id();
+                })
+                .toList();
+    }
+
+    DeviceOrm device(ConsoleOrm console, UUID id) {
+        var entry = deviceMap.get(id);
+        if (entry == null || entry.value().console() != console) {
+            return null;
+        }
+        entry.touch(Instant.now());
+        return entry.value();
+    }
+
+    public List<Long> magistralaForConsole(ConsoleOrm console) {
+        var now = Instant.now();
+        return magistralaDao.findForConsole(console.id()).stream()
+                .map(row -> {
+                    var orm = new MagistralaOrm(row, console);
+                    magistralaMap.put(orm.id(), new CacheEntry<>(orm, now));
+                    return orm.id();
+                })
+                .toList();
+    }
+
+    MagistralaOrm magistrala(ConsoleOrm console, Long id) {
+        var entry = magistralaMap.get(id);
+        if (entry == null || entry.value().console() != console) {
+            return null;
+        }
+        entry.touch(Instant.now());
+        return entry.value();
+    }
+
     @Scheduled(fixedRateString = CACHE_TTL_SECONDS, timeUnit = TimeUnit.SECONDS)
     public void removeExpiredEntries() {
-        Instant cutoff = Instant.now().minus(cacheTtl);
-        consoleMap.values().removeIf(entry -> entry.cachedAt().isBefore(cutoff));
-        deviceMap.values().removeIf(entry -> entry.cachedAt().isBefore(cutoff));
-        variableMap.values().removeIf(entry -> entry.cachedAt().isBefore(cutoff));
-        magistralaMap.values().removeIf(entry -> entry.cachedAt().isBefore(cutoff));
+        Instant now = Instant.now();
+
+        consoleMap.values().removeIf(entry -> entry.isExpired(now, cacheTtl));
+        deviceMap.values().removeIf(entry -> entry.isExpired(now, cacheTtl));
+        variableMap.values().removeIf(entry -> entry.isExpired(now, cacheTtl));
+        magistralaMap.values().removeIf(entry -> entry.isExpired(now, cacheTtl));
     }
 
     @Scheduled(fixedRate = 1, timeUnit = TimeUnit.MINUTES)
@@ -80,103 +181,39 @@ public class OrmContext {
     }
 
     @EventListener
+    public void onConsoleLogout(ConsoleLogoutEvent event) {
+        consoleMap.remove(event.id());
+    }
+
+    @EventListener
     public void onDeviceUpdate(DeviceUpdateEvent event) {
-        deviceMap.remove(event.id());
+        deviceMap.remove(event.device().id());
     }
 
     @EventListener
     public void onDeviceDelete(DeviceDeleteEvent event) {
-        deviceMap.remove(event.id());
+        deviceMap.remove(event.device().id());
     }
 
     @EventListener
     public void onVariableUpdate(VariableUpdateEvent event) {
-        variableMap.remove(event.id());
+        variableMap.remove(event.variable().id());
     }
 
     @EventListener
     public void onVariableDelete(VariableDeleteEvent event) {
-        variableMap.remove(event.id());
+        variableMap.remove(event.variable().id());
     }
 
     @EventListener
     public void onMagistralaUpdate(MagistralaUpdateEvent event) {
-        magistralaMap.remove(event.id());
+        magistralaMap.remove(event.magistrala().id());
     }
 
     @EventListener
     public void onMagistralaDelete(MagistralaDeleteEvent event) {
-        magistralaMap.remove(event.id());
+        magistralaMap.remove(event.magistrala().id());
     }
-
-    public ConsoleDao consoleDao() {
-        return consoleDao;
-    }
-
-    public Console console(UUID id) {
-        var cached = consoleMap.get(id);
-        if (cached != null) {
-            return cached.value;
-        }
-
-        Console loaded = consoleDao.get(id)
-                                   .orElseThrow(() -> new RecordNotFoundException("console", id));
-        consoleMap.put(id, new CacheEntry<>(loaded, Instant.now()));
-
-        return loaded;
-    }
-
-    public DeviceDao deviceDao() {
-        return deviceDao;
-    }
-
-    public Device device(UUID id) {
-        var cached = deviceMap.get(id);
-        if (cached != null) {
-            return cached.value;
-        }
-
-        Device loaded = deviceDao.get(id)
-                                 .orElseThrow(() -> new RecordNotFoundException("device", id));
-        deviceMap.put(id, new CacheEntry<>(loaded, Instant.now()));
-
-        return loaded;
-    }
-
-    public VariableDao variableDao() {
-        return variableDao;
-    }
-
-    public Variable variable(long id) {
-        var cached = variableMap.get(id);
-        if (cached != null) {
-            return cached.value;
-        }
-
-        Variable loaded = variableDao.get(id)
-                                     .orElseThrow(() -> new RecordNotFoundException("variable", id));
-        variableMap.put(id, new CacheEntry<>(loaded, Instant.now()));
-
-        return loaded;
-    }
-
-    public MagistralaDao magistralaDao() {
-        return magistralaDao;
-    }
-
-    public Magistrala magistrala(long id) {
-        var cached = magistralaMap.get(id);
-        if (cached != null) {
-            return cached.value;
-        }
-
-        Magistrala loaded = magistralaDao.get(id)
-                                         .orElseThrow(() -> new RecordNotFoundException("magistrala", id));
-        magistralaMap.put(id, new CacheEntry<>(loaded, Instant.now()) );
-
-        return loaded;
-    }
-
 
     private <K, T> void trimCache(Map<K, CacheEntry<T>> cache) {
         if (cache.size() <= maxElementsInCache) {
@@ -184,7 +221,7 @@ public class OrmContext {
         }
 
         var oldestFirst = cache.entrySet().stream()
-                               .sorted(Comparator.comparing(entry -> entry.getValue().cachedAt()))
+                               .sorted(Comparator.comparing(entry -> entry.getValue().cachedAt().get()))
                                .toList();
         for (var entry : oldestFirst) {
             if (cache.size() <= maxElementsInCache) {

@@ -24,7 +24,12 @@ final class VariableEditorDialog extends Dialog {
               }
               if (variable == null) {
                 variables.add(deviceRecord.id(), request.type(), request.direction(), request.name(), request.description());
-              } else if (!variables.update(variable.id(), request.type(), request.direction(), request.name(), request.description())) {
+              } else if (variables.update(variable.id(),
+                                          request.type(),
+                                          request.direction(),
+                                          request.name(),
+                                          request.description()) != null
+              ) {
                 Notification.show(Msg.get("console.variable.missing"));
               }
               onSaved.run();

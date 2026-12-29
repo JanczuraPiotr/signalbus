@@ -38,7 +38,7 @@ final class MagistralaEditorDialog extends Dialog {
           String details = description.isEmpty() ? null : description.getValue();
           if (magistrala == null) {
             magistrale.insert(consoleId, value, details);
-          } else if (!magistrale.update(consoleId, magistrala.id(), value, details)) {
+          } else if (magistrale.update(magistrala.id(), value, details, consoleId) == null) {
             Notification.show(Msg.get("console.magistrala.missing"));
           }
           close();

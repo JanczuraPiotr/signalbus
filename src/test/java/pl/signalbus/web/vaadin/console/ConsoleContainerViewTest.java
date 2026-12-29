@@ -1,13 +1,17 @@
 package pl.signalbus.web.vaadin.console;
 
-import com.github.mvysny.kaributesting.v10.MockVaadin;
-import com.github.mvysny.kaributesting.v10.Routes;
+import com.vaadin.flow.function.DeploymentConfiguration;
+import com.vaadin.flow.router.RouteConfiguration;
+import com.vaadin.flow.router.Router;
+import com.vaadin.flow.server.VaadinContext;
+import com.vaadin.flow.server.VaadinService;
+import com.vaadin.flow.server.startup.ApplicationRouteRegistry;
+import org.junit.jupiter.api.AfterEach;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.applayout.DrawerToggle;
 import com.vaadin.flow.component.orderedlayout.Scroller;
 import com.vaadin.flow.component.sidenav.SideNav;
 import com.vaadin.flow.spring.security.AuthenticationContext;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -29,14 +33,24 @@ public class ConsoleContainerViewTest implements Note {
 
     @BeforeEach
     void setUp() {
-        MockVaadin.setup(new Routes().autoDiscoverViews("pl.signalbus"));
+        var registry = new ApplicationRouteRegistry(mock(VaadinContext.class)) {};
+        var routes = RouteConfiguration.forRegistry(registry);
+        routes.setAnnotatedRoute(ConsoleDashboardView.class);
+        routes.setAnnotatedRoute(MonitoringView.class);
+        routes.setAnnotatedRoute(DeviceView.class);
+        routes.setAnnotatedRoute(MagistralaView.class);
+        routes.setAnnotatedRoute(SettingsView.class);
+        var service = mock(VaadinService.class);
+        when(service.getDeploymentConfiguration()).thenReturn(mock(DeploymentConfiguration.class));
+        when(service.getRouter()).thenReturn(new Router(registry));
+        VaadinService.setCurrent(service);
         authenticationContext = mock(AuthenticationContext.class);
         when(authenticationContext.isAuthenticated()).thenReturn(true);
     }
 
     @AfterEach
     void tearDown() {
-        MockVaadin.tearDown();
+        VaadinService.setCurrent(null);
     }
 
     @Test
