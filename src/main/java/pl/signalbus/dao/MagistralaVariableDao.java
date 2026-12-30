@@ -14,5 +14,6 @@ public interface MagistralaVariableDao {
     Field<Long> VARIABLE_ID = field(name("magistrala_variable", "variable_id"), Long.class);
 
 
+    boolean connectVariable(long magistralaId, long variableId);
 
 }

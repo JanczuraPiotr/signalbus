@@ -109,17 +109,4 @@ public class MagistralaDaoImpl implements MagistralaDao {
                   .fetch(Records.mapping(Variable::new));
     }
 
-    @Override
-    public boolean connectVariable(UUID consoleId, long magistralaId, long variableId) {
-        // TODO użyj JOOQ
-        return dsl.execute("""
-                                   insert into magistrala_variable (variable_id, magistrala_id)
-                                   select v.id, m.id
-                                   from variable v join device d on d.id = v.device_id
-                                   join magistrala m on m.console_id = d.console_id
-                                   where d.console_id = ? and m.id = ? and v.id = ?
-                                   on conflict (variable_id) do nothing
-                                   """, consoleId, magistralaId, variableId) == 1;
-    }
-
 }

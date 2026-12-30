@@ -37,7 +37,5 @@ public interface MagistralaDao {
 
     List<Variable> findVariables(long magistralaId);
 
-    boolean connectVariable(UUID consoleId, long magistralaId, long variableId);
-
 }
 

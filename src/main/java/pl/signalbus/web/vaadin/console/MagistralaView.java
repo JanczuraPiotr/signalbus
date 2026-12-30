@@ -12,6 +12,7 @@ import jakarta.annotation.security.RolesAllowed;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.security.core.context.SecurityContextHolder;
 import pl.signalbus.config.Msg;
+import pl.signalbus.dao.MagistralaVariableDao;
 import pl.signalbus.model.Magistrala;
 import pl.signalbus.dao.MagistralaDao;
 import pl.signalbus.model.Variable;
@@ -27,11 +28,14 @@ import java.util.stream.Collectors;
 public class MagistralaView extends VerticalLayout implements ConsoleMenuProvider, HasDynamicTitle {
 
     private final MagistralaDao magistralaDao;
+    private final MagistralaVariableDao magistralaVariableDao;
     private final UUID consoleId;
     private final Grid<Magistrala> grid = new Grid<>();
 
-    public MagistralaView(@Qualifier("MagistralaDaoImpl") MagistralaDao magistralaDao) {
+    public MagistralaView(@Qualifier("MagistralaDaoImpl") MagistralaDao magistralaDao,
+                          MagistralaVariableDao magistralaVariableDao) {
         this.magistralaDao = magistralaDao;
+        this.magistralaVariableDao = magistralaVariableDao;
         this.consoleId = UUID.fromString(SecurityContextHolder.getContext().getAuthentication().getName());
         setSpacing(true);
         setPadding(true);
@@ -74,7 +78,7 @@ public class MagistralaView extends VerticalLayout implements ConsoleMenuProvide
     }
 
     private void openConnectDialog(Magistrala magistrala) {
-        new MagistralaVariableDialog(consoleId, magistrala, magistralaDao, this::refreshGrid).open();
+        new MagistralaVariableDialog(consoleId, magistrala, magistralaDao, magistralaVariableDao, this::refreshGrid).open();
     }
 
     private void confirmDeletion(Magistrala magistrala) {

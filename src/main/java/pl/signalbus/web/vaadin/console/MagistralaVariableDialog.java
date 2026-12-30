@@ -6,6 +6,7 @@ import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import pl.signalbus.config.Msg;
+import pl.signalbus.dao.MagistralaVariableDao;
 import pl.signalbus.model.Magistrala;
 import pl.signalbus.dao.MagistralaDao;
 import pl.signalbus.model.Variable;
@@ -17,11 +18,15 @@ import java.util.UUID;
 
 final class MagistralaVariableDialog extends Dialog {
 
-    MagistralaVariableDialog(UUID consoleId, Magistrala magistrala, MagistralaDao repository, Runnable onSaved) {
+    MagistralaVariableDialog(UUID consoleId,
+                             Magistrala magistrala,
+                             MagistralaDao magistralaDao,
+                             MagistralaVariableDao magistralaVariableDao,
+                             Runnable onSaved) {
         setHeaderTitle(Msg.get("action.console.magistrala.connect"));
 
         ComboBox<Variable> variable = new ComboBox<>(Msg.get("console.magistrala.variable"));
-        variable.setItems(repository.findAvailableVariables(consoleId));
+        variable.setItems(magistralaDao.findAvailableVariables(consoleId));
         variable.setItemLabelGenerator(Variable::name);
         variable.setRequiredIndicatorVisible(true);
         variable.setWidthFull();
@@ -40,9 +45,9 @@ final class MagistralaVariableDialog extends Dialog {
                         direction.setInvalid(direction.isEmpty());
                         return;
                     }
-                    if (!repository.connectVariable(consoleId, magistrala.id(), variable.getValue().id())) {
+                    if (!magistralaVariableDao.connectVariable(magistrala.id(), variable.getValue().id())) {
                         Notification.show(Msg.get("console.magistrala.variable.unavailable"));
-                        variable.setItems(repository.findAvailableVariables(consoleId));
+                        variable.setItems(magistralaDao.findAvailableVariables(consoleId));
                         variable.clear();
                         onSaved.run();
                         return;

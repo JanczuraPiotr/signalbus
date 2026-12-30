@@ -13,6 +13,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import pl.signalbus.dao.DeviceDaoImpl;
 import pl.signalbus.dao.MagistralaDaoImpl;
+import pl.signalbus.dao.MagistralaVariableDaoImpl;
 import pl.signalbus.dao.VariableDaoImpl;
 import pl.signalbus.model.VariableDirection;
 import pl.signalbus.model.VariableType;
@@ -31,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @Tag("repository")
 @JooqTest
 @Testcontainers
-@Import({MagistralaDaoImpl.class, DeviceDaoImpl.class, VariableDaoImpl.class})
+@Import({MagistralaDaoImpl.class, DeviceDaoImpl.class, VariableDaoImpl.class, MagistralaVariableDaoImpl.class})
 class MagistralaVariableIntegrationTest implements Note {
 
     @ServiceConnection
@@ -39,11 +40,17 @@ class MagistralaVariableIntegrationTest implements Note {
 
     @Autowired DSLContext dsl;
     @Qualifier("MagistralaDaoImpl")
-    @Autowired MagistralaDaoImpl magistralaDao;
+    @Autowired
+    MagistralaDaoImpl magistralaDao;
+    @Qualifier("MagistralaVariableDaoImpl")
+    @Autowired
+    MagistralaVariableDaoImpl magistralaVariableDao;
     @Qualifier("DeviceDaoImpl")
-    @Autowired DeviceDaoImpl devices;
+    @Autowired
+    DeviceDaoImpl devices;
     @Qualifier("VariableDaoImpl")
-    @Autowired VariableDaoImpl variables;
+    @Autowired
+    VariableDaoImpl variables;
 
     private UUID createConsole() {
         return dsl.fetchOne("INSERT INTO console (password) VALUES ('test') RETURNING id").get(0, UUID.class);
@@ -61,12 +68,12 @@ class MagistralaVariableIntegrationTest implements Note {
         long foreignBus = magistralaDao.insert(other, "bus", null).id();
 
         assertEquals(List.of(variable), magistralaDao.findAvailableVariables(console));
-        assertFalse(magistralaDao.connectVariable(console, bus, foreign.id()));
-        assertFalse(magistralaDao.connectVariable(console, foreignBus, variable.id()));
-        assertTrue(magistralaDao.connectVariable(console, bus, variable.id()));
-        assertFalse(magistralaDao.connectVariable(console, bus, variable.id()));
+        assertFalse(magistralaVariableDao.connectVariable(bus, foreign.id()));
+        assertFalse(magistralaVariableDao.connectVariable(foreignBus, variable.id()));
+        assertTrue(magistralaVariableDao.connectVariable(bus, variable.id()));
+        assertFalse(magistralaVariableDao.connectVariable(bus, variable.id()));
         long secondBus = magistralaDao.insert(console, "second", null).id();
-        assertFalse(magistralaDao.connectVariable(console, secondBus, variable.id()));
+        assertFalse(magistralaVariableDao.connectVariable(secondBus, variable.id()));
         assertTrue(magistralaDao.findAvailableVariables(console).isEmpty());
         assertEquals(List.of(variable), magistralaDao.findVariables(bus));
     }
